@@ -7,6 +7,6 @@ struct YarnLogApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: [])
+        .modelContainer(for: [YarnStash.self, Project.self, Pattern.self, ColorPalette.self])
     }
 }
