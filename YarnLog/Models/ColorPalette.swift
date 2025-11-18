@@ -16,7 +16,7 @@ import SwiftData
 import SwiftUI
 
 @Model
-class ColorPalette {
+class ColorPalette: Hashable {
     var id: UUID // id for color palette from TheColorAPI
     var baseHexCode: String // original yarn color that generated the palette
     var dateCreated: Date // date palette was generated

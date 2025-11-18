@@ -43,7 +43,7 @@ enum ProjectStatus: String, Codable {
 
 
 @Model
-class Project {
+class Project: Hashable {
     var id: UUID // unique ID for project entry
     var name: String // project name
     var needleSize: Float // needle or hook size

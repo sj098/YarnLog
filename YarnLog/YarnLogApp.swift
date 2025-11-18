@@ -5,7 +5,7 @@ import SwiftData
 struct YarnLogApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainTabView()
         }
         .modelContainer(for: [YarnStash.self, Project.self, Pattern.self, ColorPalette.self])
     }

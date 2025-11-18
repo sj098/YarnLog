@@ -19,7 +19,7 @@ enum CraftType: Int, Codable {
 }
 
 @Model
-class Pattern {
+class Pattern: Hashable {
     var id: UUID // unique ID for project entry
     @Attribute(.unique) var patternID: Int // Pattern ID from RavelryAPI
     var name: String // Pattern name from RavelryAPI

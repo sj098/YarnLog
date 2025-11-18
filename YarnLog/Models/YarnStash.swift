@@ -21,7 +21,7 @@ enum YarnStatus: String, Codable {
 }
 
 @Model
-class YarnStash {
+class YarnStash: Hashable {
     @Attribute(.unique) var id: UUID // unique ID for yarn entry
     var name: String // yarn name
     var brand: String // yarn maker name
@@ -32,6 +32,7 @@ class YarnStash {
     var weight: String // yarn weight
     var quantity: Float // quantity of yarn in stash
     var notes: String? // notes
+    var photo: String? // photo of yarn
     var purchased: String? // where yarn was purchased
     var location: String? // where yarn currently is in physical stash
     var status: YarnStatus  // enum: owned, wishlist, used, needToBuy
@@ -101,3 +102,4 @@ extension YarnStash {
         ]
     }
 }
+

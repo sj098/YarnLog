@@ -2,7 +2,7 @@
 //  ColorAPIModels.swift
 //  YarnLog
 //
-//  Response models for TheColorAPI endpoints
+//  Contains TheColorAPI response models
 //
 //  Created by Suvin Jeon on 11/15/25.
 //

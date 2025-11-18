@@ -1,0 +1,12 @@
+# Xcode
+   xcuserdata/
+   *.xcuserstate
+   
+   # SwiftPM
+   .swiftpm/
+   
+   # API Keys (you'll create this later)
+   Services/APIKeys.swift
+   
+   # Mac
+   .DS_Store

@@ -25,7 +25,7 @@ class ColorAPIService {
 
 extension ColorAPIService {
     private func validateHexCode(_ hex: String) throws -> String {
-        var cleanedHex = hex.replacingOccurrences(of: "#", with: "").uppercased()
+        let cleanedHex = hex.replacingOccurrences(of: "#", with: "").uppercased()
         guard cleanedHex.count == 3 || cleanedHex.count == 6 || cleanedHex.count == 8 else {
             throw ColorAPIError.invalidHexCode
         }
@@ -68,7 +68,7 @@ extension ColorAPIService {
         do {
             return try decoder.decode(T.self, from: data)
         } catch {
-            throw ColorAPIError.JSONdecodingFailure
+            throw ColorAPIError.JSONDecodingFailure
         }
     }
 
@@ -113,7 +113,7 @@ extension ColorAPIService {
 enum ColorAPIError: Error {
     case invalidURL
     case networkFailure(response: Int)
-    case JSONdecodingFailure
+    case JSONDecodingFailure
     case invalidHexCode
     case invalidMode
     case invalidCount
@@ -124,7 +124,7 @@ enum ColorAPIError: Error {
                 return "Unable to construct valid URL"
             case .networkFailure(let code):
                 return "Network request failed with status code: \(code)"
-            case .JSONdecodingFailure:
+            case .JSONDecodingFailure:
                 return "Failed to decode JSON response"
             case .invalidHexCode:
                 return "Hex code must be 3, 6, or 8 characters (0-9, A-F)"
