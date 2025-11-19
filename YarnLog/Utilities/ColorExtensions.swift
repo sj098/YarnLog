@@ -48,11 +48,29 @@ extension Color {
     }
 }
 
-// MARK: - Project Status Colors
 extension Color {
     static let plannedColor = Color(hex: "7FB3D5")
     static let inProgressColor = Color(hex: "58D68D")
     static let onHoldColor = Color(hex: "F7DC6F")
     static let completedColor = Color(hex: "C39BD3")
     static let froggedColor = Color(hex: "F1948A")
+}
+
+extension Color {
+    func toHex() -> String {
+        guard let components = UIColor(self).cgColor.components else {
+            return "000000"
+        }
+        
+        let r = components[0]
+        let g = components[1]
+        let b = components[2]
+        
+        return String(
+            format: "%02X%02X%02X",
+            Int(r * 255),
+            Int(g * 255),
+            Int(b * 255)
+        )
+    }
 }

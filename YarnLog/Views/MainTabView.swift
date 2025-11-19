@@ -31,6 +31,13 @@ struct MainTabView: View {
             .tabItem {
                 Label("My Patterns", systemImage: "book.fill")
             }
+            NavigationStack {
+                SettingsView()
+                
+            }
+            .tabItem {
+                Label("Settings", systemImage: "gearshape.fill")
+            }
         }
     }
 }

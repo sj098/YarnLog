@@ -13,93 +13,181 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-enum YarnStatus: String, Codable {
-    case owned = "In Stash"
-    case wish = "Wishlist"
-    case need = "Need for Project"
-    case used = "Used"
-}
-
 @Model
 class YarnStash: Hashable {
     @Attribute(.unique) var id: UUID // unique ID for yarn entry
     var name: String // yarn name
     var brand: String // yarn maker name
-    var dateAdded: Date // date yarn entry was added to app
+    var yardage: Int? // yarn length in yards
+    var meterage: Int? // yarn length in meters
+    var weight: Int // yarn weight in grams
+    var dateAdded: Date // date yarn was added to app
     // var datePurchased: Date // date yarn was purchased?
     var yarnColor: String // yarn color
     var fiberContent: String // fiber content of yarn
-    var weight: String // yarn weight
-    var quantity: Float // quantity of yarn in stash
+    var thickness: String // yarn weight
+    var quantity: Int // quantity of yarn in stash
     var notes: String? // notes
     var photo: String? // photo of yarn
-    var purchased: String? // where yarn was purchased
-    var location: String? // where yarn currently is in physical stash
-    var status: YarnStatus  // enum: owned, wishlist, used, needToBuy
     var hexCode: String? // hex code from ColorAPI
     var suggestedColor: String? // color name from ColorAPI
     
     @Transient var hexColor: Color {
         return Color.blue
     }
+    
     @Transient var displayName: String {
         return "\(brand) \(name) - \(yarnColor)"
     }
     
-    init(name: String, brand: String, dateAdded: Date, yarnColor: String, fiberContent: String, weight: String, quantity: Float, status: YarnStatus) {
-        self.id = UUID()
-        self.name = name
-        self.brand = brand
-        self.dateAdded = dateAdded
-        self.yarnColor = yarnColor
-        self.fiberContent = fiberContent
-        self.weight = weight
-        self.quantity = quantity
-        self.status = status
+    @Transient var yardMeter: String {
+        if let yardage = self.yardage {
+            return "\(yardage) yards"
+        }
+        if let meterage = self.meterage {
+            return "\(meterage) meters"
+        }
+        return "Unknown yardage/meterage"
     }
+    
+    @Transient  var length: String {
+        if let yardage = self.yardage {
+            let value = yardage * quantity
+            return "\(value) yards"
+        }
+        if let meterage = self.meterage {
+            let value = meterage * quantity
+            return "\(value) meters"
+        }
+        return "Unknown length"
+    }
+    
+    @Transient var notesText: String {
+        notes ?? ""
+    }
+    
+    init(
+        name: String,
+        brand: String,
+        yardage: Int? = nil,
+        meterage: Int? = nil,
+        weight: Int,
+        dateAdded: Date,
+        yarnColor: String,
+        fiberContent: String,
+        thickness: String,
+        quantity: Int) {
+            precondition(yardage != nil || meterage != nil,
+                         "YarnStash must have at least yardage or meterage")
+            self.id = UUID()
+            self.name = name
+            self.brand = brand
+            self.yardage = yardage
+            self.meterage = meterage
+            self.weight = weight
+            self.dateAdded = dateAdded
+            self.yarnColor = yarnColor
+            self.fiberContent = fiberContent
+            self.thickness = thickness
+            self.quantity = quantity
+        }
 }
 
 extension YarnStash {
+    func displayLength(unit: String) -> String {
+        if unit == "meters" {
+            if let meterage = self.meterage {
+                return "\(meterage) meters"
+            } else if let yardage = self.yardage {
+                let meters = Int(Double(yardage) * 0.9144)
+                return "\(meters) meters"
+            }
+        } else {
+            if let yardage = self.yardage {
+                return "\(yardage) yards"
+            } else if let meterage = self.meterage {
+                let yards = Int(Double(meterage) * 1.094)
+                return "\(yards) yards"
+            }
+        }
+        return "Unknown length"
+    }
+    
+    func displayTotalLength(unit: String) -> String {
+            if unit == "meters" {
+                if let meterage = self.meterage {
+                    let total = meterage * quantity
+                    return "\(total) meters"
+                } else if let yardage = self.yardage {
+                    let meters = Int(Double(yardage) * 0.9144)
+                    let total = meters * quantity
+                    return "\(total) meters"
+                }
+            } else {
+                if let yardage = self.yardage {
+                    let total = yardage * quantity
+                    return "\(total) yards"
+                } else if let meterage = self.meterage {
+                    let yards = Int(Double(meterage) * 1.094)
+                    let total = yards * quantity
+                    return "\(total) yards"
+                }
+            }
+            return "Unknown length"
+        }
+
     static var sample: YarnStash {
-        YarnStash(
+        let yarn = YarnStash(
             name: "Cascade 220 Sport",
             brand: "Cascade Yarns",
+            yardage: 164,
+            weight: 50,
             dateAdded: Date.now,
             yarnColor: "Blue",
             fiberContent: "100% Wool",
-            weight: "Sport",
-            quantity: 1.0,
-            status: .owned)
+            thickness: "Sport",
+            quantity: 1)
+        yarn.hexCode = "4A90E2"
+        return yarn
     }
     static var samples: [YarnStash] {
-        [YarnStash(
+        let yarn1 = YarnStash(
             name: "Cascade 220 Sport",
             brand: "Cascade Yarns",
+            yardage: 164,
+            weight: 50,
             dateAdded: Date.now,
             yarnColor: "Blue",
             fiberContent: "100% Wool",
-            weight: "Sport",
-            quantity: 1.0,
-            status: .wish),
-         YarnStash(
+            thickness: "Sport",
+            quantity: 1)
+        yarn1.hexCode = "4A90E2"
+        
+        let yarn2 = YarnStash(
             name: "Le Petit Lambswool",
             brand: "Biches et Buches",
+            yardage: 270,
+            weight: 50,
             dateAdded: Date.now,
             yarnColor: "Grey",
             fiberContent: "100% Lambswool",
-            weight: "Fingering",
-            quantity: 2.0,
-            status: .used),
-         YarnStash(
+            thickness: "Fingering",
+            quantity: 2)
+        yarn2.hexCode = "808080"
+        
+        let yarn3 = YarnStash(
             name: "Soft Silk Mohair",
             brand: "Knitting for Olive",
+            meterage: 225,
+            weight: 25,
             dateAdded: Date.now,
             yarnColor: "Purple",
             fiberContent: "70% mohar, 30% silk",
-            weight: "Lace",
-            quantity: 3.0,
-            status: .need)
-        ]
+            thickness: "Lace",
+            quantity: 3)
+        yarn3.hexCode = "9B59B6"
+        
+        return [yarn1, yarn2, yarn3]
     }
 }
 

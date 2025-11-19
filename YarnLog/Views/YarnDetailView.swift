@@ -8,12 +8,32 @@
 import SwiftUI
 
 struct YarnDetailView: View {
+    @AppStorage("measurementUnit") private var measurementUnit = "yards"
     var yarn: YarnStash
     
+    
     var body: some View {
-        VStack {
-            Text("Yarn Name: \(yarn.name)")
-                .font(.title)
+        ScrollView {
+            VStack(alignment: .leading) {
+                Text("\(yarn.name)")
+                    .font(.title2)
+                    .bold()
+                    .padding(2)
+                InfoRowView(label: "Brand", value: yarn.brand)
+                InfoRowView(label: "Length", value: yarn.displayLength(unit: measurementUnit))
+                InfoRowView(label: "Weight", value: "\(String(yarn.weight)) grams")
+                InfoRowView(label: "Total length in stash", value: yarn.displayTotalLength(unit: measurementUnit))
+                InfoRowView(label: "Color", value: yarn.yarnColor)
+                InfoRowView(label: "Fiber", value: yarn.fiberContent)
+                InfoRowView(label: "Quantity in stash", value: String(yarn.quantity))
+                InfoRowView(label: "Notes", value: yarn.notesText)
+                    .padding(.bottom, 10)
+                Text("Color palette generator: ")
+                    .foregroundColor(.secondary)
+                RoundedRectangle(cornerRadius: 5)
+                    .stroke(.gray, lineWidth: 2)
+                    .frame(width: 350, height: 75)
+            }
         }
         .navigationTitle("\(yarn.name)")
     }

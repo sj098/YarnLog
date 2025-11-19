@@ -41,6 +41,10 @@ class Pattern: Hashable {
         }
     }
     
+    @Transient var notesText: String {
+        notes ?? ""
+    }
+    
     init(patternID: Int, name: String, designer: String, craft: CraftType, link: String, img: String? = nil, gauge: String? = nil, needles: String? = nil, yardage: String? = nil, usedForProject: Bool = false, purchased: Bool = false, notes: String? = nil) {
         self.id = UUID()
         self.patternID = patternID

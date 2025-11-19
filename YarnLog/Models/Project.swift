@@ -46,6 +46,7 @@ enum ProjectStatus: String, Codable {
 class Project: Hashable {
     var id: UUID // unique ID for project entry
     var name: String // project name
+    var pattern: String? // pattern used for project
     var needleSize: Float // needle or hook size
     @Relationship(deleteRule: .nullify) var yarns: [YarnStash] // yarns project is made of
     var projectGauge: String? // gauge of project
@@ -83,6 +84,10 @@ class Project: Hashable {
     
     @Transient var yarnCount: Int {
         yarns.count
+    }
+    
+    @Transient var notesText: String {
+        notes ?? ""
     }
     
     init(name: String, needleSize: Float, status: ProjectStatus, dateStarted: Date? = nil) {

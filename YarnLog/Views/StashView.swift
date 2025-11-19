@@ -9,11 +9,30 @@ import SwiftUI
 import SwiftData
 
 struct StashView: View {
-    @Environment(\.modelContext) private var modelContext  // ← Add this too
-    @Query var yarns: [YarnStash]
+    @Environment(\.modelContext) private var modelContext
+    
+    @AppStorage("stashSortOrder") private var stashSortOrder = "date"
+    @Query(sort: \YarnStash.dateAdded) var yarns: [YarnStash]
+    
+    var sortedYarns: [YarnStash] {
+        switch stashSortOrder {
+        case "date":
+            return yarns.sorted {$0.dateAdded < $1.dateAdded}
+        case "name":
+            return yarns.sorted {$0.displayName < $1.displayName}
+        case "brand":
+            return yarns.sorted {$0.brand < $1.brand}
+        case "weight":
+            return yarns.sorted {$0.thickness < $1.thickness}
+        case "quantity":
+            return yarns.sorted {$0.quantity < $1.quantity}
+        default:
+            return yarns
+        }
+    }
     
     var body: some View {
-        VStack {
+       VStack {
             Text("Yarn count: \(yarns.count)")
                 .font(.headline)
             
@@ -33,9 +52,9 @@ struct StashView: View {
                     description: Text("Add a yarn to your stash to get started")
                 )
             } else {
-                List(yarns) { yarn in
+                List(sortedYarns) { yarn in
                     NavigationLink(value: yarn) {
-                        Text(yarn.name)
+                        Text(yarn.displayName)
                     }
                 }
                 .navigationDestination(for: YarnStash.self) { yarn in
