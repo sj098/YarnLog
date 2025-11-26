@@ -28,11 +28,28 @@ struct YarnDetailView: View {
                 InfoRowView(label: "Quantity in stash", value: String(yarn.quantity))
                 InfoRowView(label: "Notes", value: yarn.notesText)
                     .padding(.bottom, 10)
-                Text("Color palette generator: ")
-                    .foregroundColor(.secondary)
-                RoundedRectangle(cornerRadius: 5)
-                    .stroke(.gray, lineWidth: 2)
-                    .frame(width: 350, height: 75)
+                
+                Divider()
+                    .padding(.vertical, 8)
+                
+                if let hexCode = yarn.hexCode {
+                    PaletteColorView(
+                        hexCode: hexCode,
+                        paletteMode: "analogic"
+                    )
+                } else {
+                    VStack {
+                        Text("No color set for this yarn")
+                            .foregroundColor(.secondary)
+                            .font(.caption)
+                        Text("Add a hex code to generate palettes")
+                            .foregroundColor(.secondary)
+                            .font(.caption2)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color(.systemGray6))
+                    .cornerRadius(12)                }
             }
         }
         .navigationTitle("\(yarn.name)")

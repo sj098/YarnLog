@@ -106,7 +106,7 @@ extension YarnStash {
             if let yardage = self.yardage {
                 return "\(yardage) yards"
             } else if let meterage = self.meterage {
-                let yards = Int(Double(meterage) * 1.094)
+                let yards = Int(Double(meterage) * 1.09361)
                 return "\(yards) yards"
             }
         }
@@ -119,18 +119,18 @@ extension YarnStash {
                     let total = meterage * quantity
                     return "\(total) meters"
                 } else if let yardage = self.yardage {
-                    let meters = Int(Double(yardage) * 0.9144)
-                    let total = meters * quantity
-                    return "\(total) meters"
+                    let total = yardage * quantity
+                    let meters = Int(Double(total) * 0.9144)
+                    return "\(meters) meters"
                 }
             } else {
                 if let yardage = self.yardage {
                     let total = yardage * quantity
                     return "\(total) yards"
                 } else if let meterage = self.meterage {
-                    let yards = Int(Double(meterage) * 1.094)
-                    let total = yards * quantity
-                    return "\(total) yards"
+                    let total = meterage * quantity
+                    let yards = Int(Double(total) * 1.09361)
+                    return "\(yards) yards"
                 }
             }
             return "Unknown length"

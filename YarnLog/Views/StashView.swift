@@ -31,8 +31,13 @@ struct StashView: View {
         }
     }
     
+    private func deleteYarn(_ yarn: YarnStash) {
+        modelContext.delete(yarn)
+        try? modelContext.save()
+    }
+    
     var body: some View {
-       VStack {
+        VStack {
             Text("Yarn count: \(yarns.count)")
                 .font(.headline)
             
@@ -56,10 +61,18 @@ struct StashView: View {
                     NavigationLink(value: yarn) {
                         Text(yarn.displayName)
                     }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            deleteYarn(yarn)
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
                 }
                 .navigationDestination(for: YarnStash.self) { yarn in
                     YarnDetailView(yarn: yarn)
                 }
+                
             }
         }
         .toolbar {

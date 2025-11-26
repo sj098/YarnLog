@@ -56,6 +56,6 @@ struct ColorIdentificationResponse: Codable {
 
 struct ColorSchemeResponse: Codable {
     let mode: String
-    let count: Int
+    let count: String
     let colors: [ColorIdentificationResponse]
 }

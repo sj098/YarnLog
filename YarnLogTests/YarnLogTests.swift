@@ -8,29 +8,157 @@
 import XCTest
 @testable import YarnLog
 
-final class YarnLogTests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+final class YarnStashTests: XCTestCase {
+    
+    var testYarn: YarnStash?
+    
+    override func setUp() {
+        super.setUp()
     }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    
+    override func tearDown() {
+        testYarn = nil
+        super.tearDown()
     }
-
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // Any test you write for XCTest can be annotated as throws and async.
-        // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-        // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
+    
+    // MARK: - displayLength Tests
+    
+    // verify basic yards display works
+    func testDisplayLengthInYards() {
+        let testYarn =
+        YarnStash(
+                name: "testName",
+                brand: "testBrand",
+                yardage: 164,
+                meterage: 0,
+                weight: 50,
+                dateAdded: Date.now,
+                yarnColor: "Black",
+                fiberContent: "testFiber",
+                thickness: "Fingering",
+                quantity: 1)
+        let result = testYarn.displayLength(unit: "yards")
+        XCTAssertEqual(result, "164 yards")
     }
-
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
-        }
+    
+    // verify basic meters display works
+    func testDisplayLengthInMeters() {
+        let testYarn =
+        YarnStash(
+                name: "testName",
+                brand: "testBrand",
+                yardage: 0,
+                meterage: 150,
+                weight: 50,
+                dateAdded: Date.now,
+                yarnColor: "Black",
+                fiberContent: "testFiber",
+                thickness: "Fingering",
+                quantity: 1)
+        let result = testYarn.displayLength(unit: "meters")
+        XCTAssertEqual(result, "150 meters")
     }
-
+    
+    // verify yards to meters conversion logic
+    func testConvertYardsToMeters() {
+        let testYarn =
+        YarnStash(
+                name: "testName",
+                brand: "testBrand",
+                yardage: 164,
+                weight: 50,
+                dateAdded: Date.now,
+                yarnColor: "Black",
+                fiberContent: "testFiber",
+                thickness: "Fingering",
+                quantity: 1)
+        let result = testYarn.displayLength(unit: "meters")
+        XCTAssertEqual(result, "149 meters")
+    }
+    
+    // verify meters to yards conversion logic
+    func testConvertMetersToYards() {
+        let testYarn =
+        YarnStash(
+                name: "testName",
+                brand: "testBrand",
+                meterage: 150,
+                weight: 50,
+                dateAdded: Date.now,
+                yarnColor: "Black",
+                fiberContent: "testFiber",
+                thickness: "Fingering",
+                quantity: 1)
+        let result = testYarn.displayLength(unit: "yards")
+        XCTAssertEqual(result, "164 yards")
+    }
+    
+//    // MARK: - displayTotalLength Tests
+//    
+    func testDisplayTotalLengthInYards() {
+        let testYarn =
+        YarnStash(
+                name: "testName",
+                brand: "testBrand",
+                yardage: 164,
+                weight: 50,
+                dateAdded: Date.now,
+                yarnColor: "Black",
+                fiberContent: "testFiber",
+                thickness: "Fingering",
+                quantity: 3)
+        let result = testYarn.displayTotalLength(unit: "yards")
+        XCTAssertEqual(result, "492 yards")
+    }
+    
+    func testDisplayTotalLengthInMeters() {
+        let testYarn =
+        YarnStash(
+                name: "testName",
+                brand: "testBrand",
+                meterage: 150,
+                weight: 50,
+                dateAdded: Date.now,
+                yarnColor: "Black",
+                fiberContent: "testFiber",
+                thickness: "Fingering",
+                quantity: 2)
+        let result = testYarn.displayTotalLength(unit: "meters")
+        XCTAssertEqual(result, "300 meters")
+    }
+    
+    func testTotalLengthConversion() {
+        let testYarn =
+        YarnStash(
+                name: "testName",
+                brand: "testBrand",
+                yardage: 164,
+                weight: 50,
+                dateAdded: Date.now,
+                yarnColor: "Black",
+                fiberContent: "testFiber",
+                thickness: "Fingering",
+                quantity: 2)
+        let result = testYarn.displayTotalLength(unit: "meters")
+        XCTAssertEqual(result, "299 meters")
+    }
+    
+    func testTotalLengthWithZeroQuantity() {
+        let testYarn =
+        YarnStash(
+                name: "testName",
+                brand: "testBrand",
+                yardage: 164,
+                weight: 50,
+                dateAdded: Date.now,
+                yarnColor: "Black",
+                fiberContent: "testFiber",
+                thickness: "Fingering",
+                quantity: 0)
+        let result = testYarn.displayTotalLength(unit: "yards")
+        XCTAssertEqual(result, "0 yards")
+        // Setup yarn with quantity = 0
+        // Call displayTotalLength
+        // Assert returns "0 yards" or "0 meters"
+    }
 }

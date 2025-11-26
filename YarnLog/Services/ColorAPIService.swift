@@ -71,7 +71,7 @@ extension ColorAPIService {
             throw ColorAPIError.JSONDecodingFailure
         }
     }
-
+    
     func getColorInfo(hex: String) async throws -> ColorIdentificationResponse {
         let cleanedHex = try validateHexCode(hex)
         
