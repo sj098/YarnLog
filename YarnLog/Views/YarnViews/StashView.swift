@@ -13,6 +13,7 @@ struct StashView: View {
     
     @AppStorage("stashSortOrder") private var stashSortOrder = "date"
     @Query(sort: \YarnStash.dateAdded) var yarns: [YarnStash]
+    @State private var showAddYarn = false
     
     var sortedYarns: [YarnStash] {
         switch stashSortOrder {
@@ -46,7 +47,10 @@ struct StashView: View {
                 for yarn in YarnStash.samples {
                     modelContext.insert(yarn)
                 }
-                try? modelContext.save()
+                do {
+                    try modelContext.save()
+                } catch {
+                }
             }
             .buttonStyle(.borderedProminent)
             
@@ -75,10 +79,13 @@ struct StashView: View {
                 
             }
         }
+        .sheet(isPresented: $showAddYarn) {
+            AddYarnView()
+        }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: {
-                    print("Add Yarn")
+                    showAddYarn = true
                 }) {
                     Image(systemName: "plus")
                 }

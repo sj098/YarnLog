@@ -10,14 +10,13 @@ import SwiftData
 
 struct ProjectsView: View {
     @Query var projects: [Project]
-    @Environment(\.modelContext) private var modelContext  // ← Add this
+    @Environment(\.modelContext) private var modelContext
     
     var body: some View {
         VStack {
             Text("Project count: \(projects.count)")
                 .font(.headline)
             
-            // ← Add this button
             Button("Add Sample Projects") {
                 for project in Project.samples {
                     modelContext.insert(project)

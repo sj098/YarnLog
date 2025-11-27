@@ -28,7 +28,7 @@ class YarnStash: Hashable {
     var thickness: String // yarn weight
     var quantity: Int // quantity of yarn in stash
     var notes: String? // notes
-    var photo: String? // photo of yarn
+    var photo: Data? // photo of yarn
     var hexCode: String? // hex code from ColorAPI
     var suggestedColor: String? // color name from ColorAPI
     
@@ -114,28 +114,28 @@ extension YarnStash {
     }
     
     func displayTotalLength(unit: String) -> String {
-            if unit == "meters" {
-                if let meterage = self.meterage {
-                    let total = meterage * quantity
-                    return "\(total) meters"
-                } else if let yardage = self.yardage {
-                    let total = yardage * quantity
-                    let meters = Int(Double(total) * 0.9144)
-                    return "\(meters) meters"
-                }
-            } else {
-                if let yardage = self.yardage {
-                    let total = yardage * quantity
-                    return "\(total) yards"
-                } else if let meterage = self.meterage {
-                    let total = meterage * quantity
-                    let yards = Int(Double(total) * 1.09361)
-                    return "\(yards) yards"
-                }
+        if unit == "meters" {
+            if let meterage = self.meterage {
+                let total = meterage * quantity
+                return "\(total) meters"
+            } else if let yardage = self.yardage {
+                let total = yardage * quantity
+                let meters = Int(Double(total) * 0.9144)
+                return "\(meters) meters"
             }
-            return "Unknown length"
+        } else {
+            if let yardage = self.yardage {
+                let total = yardage * quantity
+                return "\(total) yards"
+            } else if let meterage = self.meterage {
+                let total = meterage * quantity
+                let yards = Int(Double(total) * 1.09361)
+                return "\(yards) yards"
+            }
         }
-
+        return "Unknown length"
+    }
+    
     static var sample: YarnStash {
         let yarn = YarnStash(
             name: "Cascade 220 Sport",
