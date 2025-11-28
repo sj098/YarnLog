@@ -14,6 +14,8 @@ struct StashView: View {
     @AppStorage("stashSortOrder") private var stashSortOrder = "date"
     @Query(sort: \YarnStash.dateAdded) var yarns: [YarnStash]
     @State private var showAddYarn = false
+    @State private var showDeleteAlert = false
+    @State private var yarnToDelete: YarnStash? = nil
     
     var sortedYarns: [YarnStash] {
         switch stashSortOrder {
@@ -67,7 +69,8 @@ struct StashView: View {
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
-                            deleteYarn(yarn)
+                            yarnToDelete = yarn
+                            showDeleteAlert = true
                         } label: {
                             Label("Delete", systemImage: "trash")
                         }
@@ -79,9 +82,7 @@ struct StashView: View {
                 
             }
         }
-        .sheet(isPresented: $showAddYarn) {
-            AddYarnView()
-        }
+        .navigationTitle("My Stash")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: {
@@ -98,7 +99,22 @@ struct StashView: View {
                 }
             }
         }
-        .navigationTitle("My Stash")
+        .sheet(isPresented: $showAddYarn) {
+            AddYarnView()
+        }
+        .alert(isPresented: $showDeleteAlert) {
+            Alert(
+                title: Text("Delete Yarn"),
+                message: Text("Are you sure you want to delete \(yarnToDelete?.name ?? "this yarn")? This cannot be undone"),
+                primaryButton: .cancel(),
+                secondaryButton: .destructive(
+                    Text("Delete")) {
+                        if let yarn = yarnToDelete {
+                                deleteYarn(yarn)
+                            }
+                    }
+                )
+        }
     }
 }
 

@@ -11,17 +11,23 @@ import SwiftData
 struct YarnDetailView: View {
     @AppStorage("measurementUnit") private var measurementUnit = "yards"
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @State private var selectedImage: UIImage? = nil
     @State private var showImagePicker = false
+    @State private var showEditYarn = false
+    @State private var showDeleteAlert = false
     var yarn: YarnStash
     
+    
+    private func deleteYarn(_ yarn: YarnStash) {
+        modelContext.delete(yarn)
+        try? modelContext.save()
+        dismiss()
+    }
     
     var body: some View {
         ScrollView {
             VStack {
-                Text("\(yarn.name)")
-                    .font(.title2)
-                    .bold()
                 HStack(alignment: .top) {
                     VStack(alignment: .leading) {
                         InfoRowView(label: "Brand", value: yarn.brand)
@@ -88,6 +94,25 @@ struct YarnDetailView: View {
             }
             .padding(20)
         }
+        .navigationTitle(yarn.name)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    showEditYarn = true
+                } label: {
+                    Image(systemName: "pencil")
+                }
+            }
+            
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    showDeleteAlert = true
+                } label: {
+                    Image(systemName: "trash")
+                        .foregroundColor(.red)
+                }
+            }
+        }
         .onAppear {
             if let photoData = yarn.photo {
                 selectedImage = UIImage(data: photoData)
@@ -102,7 +127,20 @@ struct YarnDetailView: View {
         .sheet(isPresented: $showImagePicker) {
             ImagePicker(selectedImage: $selectedImage, isPresented: $showImagePicker)
         }
-        .navigationTitle("\(yarn.name)")
+        .sheet(isPresented: $showEditYarn) {
+            EditYarnView(yarn: yarn)
+        }
+        .alert(isPresented: $showDeleteAlert) {
+            Alert(
+                title: Text("Delete Yarn"),
+                message: Text("Are you sure you want to delete \(yarn.name)? This cannot be undone"),
+                primaryButton: .cancel(),
+                secondaryButton: .destructive(
+                    Text("Delete")) {
+                        deleteYarn(yarn)
+                    }
+                )
+        }
     }
 }
 

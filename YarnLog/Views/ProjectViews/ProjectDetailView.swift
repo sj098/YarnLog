@@ -18,9 +18,6 @@ struct ProjectDetailView: View {
     var body: some View {
         ScrollView {
             VStack {
-                Text("Project: \(project.name)")
-                    .font(.title2)
-                    .bold()
                 HStack(alignment: .top) {
                     VStack(alignment: .leading) {
                         InfoRowView(label: "Pattern", value: project.pattern ?? "")

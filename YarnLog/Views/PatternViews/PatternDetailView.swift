@@ -13,10 +13,6 @@ struct PatternDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                Text("Pattern: \(pattern.name)")
-                    .font(.title2)
-                    .bold()
-                    .padding(2)
                 InfoRowView(label: "Author", value: pattern.designer)
                 InfoRowView(label: "Craft", value: pattern.craftDisplayName)
                 InfoRowView(label: "Gauge", value: pattern.gauge ?? "N/A")
