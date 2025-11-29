@@ -11,6 +11,14 @@ import SwiftData
 struct ProjectsView: View {
     @Query var projects: [Project]
     @Environment(\.modelContext) private var modelContext
+    @State private var showAddProject = false
+    @State private var showDeleteAlert = false
+    @State private var projectToDelete: Project? = nil
+    
+    private func deleteProject(_ project: Project) {
+        modelContext.delete(project)
+        try? modelContext.save()
+    }
     
     var body: some View {
         VStack {
@@ -36,16 +44,25 @@ struct ProjectsView: View {
                     NavigationLink(value: project) {
                         Text(project.name)
                     }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            projectToDelete = project
+                            showDeleteAlert = true
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
                 }
                 .navigationDestination(for: Project.self) { project in
                     ProjectDetailView(project: project)
                 }
             }
         }
+        .navigationTitle("My Projects")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: {
-                    print("Add Yarn")
+                    showAddProject = true
                 }) {
                     Image(systemName: "plus")
                 }
@@ -58,7 +75,22 @@ struct ProjectsView: View {
                 }
             }
         }
-        .navigationTitle("My Projects")
+        .sheet(isPresented: $showAddProject) {
+            AddProjectView()
+        }
+        .alert(isPresented: $showDeleteAlert) {
+            Alert(
+                title: Text("Delete Project"),
+                message: Text("Are you sure you want to delete \(projectToDelete?.name ?? "this project")? This cannot be undone"),
+                primaryButton: .cancel(),
+                secondaryButton: .destructive(
+                    Text("Delete")) {
+                        if let project = projectToDelete {
+                                deleteProject(project)
+                            }
+                    }
+                )
+        }
     }
 }
 

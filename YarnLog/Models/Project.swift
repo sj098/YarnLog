@@ -13,7 +13,7 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-enum ProjectStatus: String, Codable {
+enum ProjectStatus: String, Codable, CaseIterable {
     case planned = "Planned"
     case inProgress = "In Progress"
     case onHold = "On Hold"
@@ -47,7 +47,7 @@ class Project: Hashable {
     var id: UUID // unique ID for project entry
     var name: String // project name
     var pattern: String? // pattern used for project
-    var needleSize: Float // needle or hook size
+    var needleSize: String? // needle or hook size
     @Relationship(deleteRule: .nullify) var yarns: [YarnStash] // yarns project is made of
     var projectGauge: String? // gauge of project
     var gauge: String? // gauge of knitter/crocheter
@@ -90,10 +90,9 @@ class Project: Hashable {
         notes ?? ""
     }
     
-    init(name: String, needleSize: Float, status: ProjectStatus, dateStarted: Date? = nil) {
+    init(name: String, status: ProjectStatus, dateStarted: Date? = nil) {
         self.id = UUID()
         self.name = name
-        self.needleSize = needleSize
         self.yarns = []
         self.status = status
         self.dateStarted = dateStarted ?? (status == .inProgress ? Date.now : nil)
@@ -104,7 +103,6 @@ extension Project {
     static var sample: Project {
         Project(
             name: "Baguette Jacket",
-            needleSize: 4.0,
             status: .inProgress,
             dateStarted: Date.now.addingTimeInterval(-604800) // 1 week ago
         )
@@ -114,24 +112,20 @@ extension Project {
         [
             Project(
                 name: "Gloves",
-                needleSize: 5.0,
                 status: .completed,
                 dateStarted: Date.now.addingTimeInterval(-1209600) // 2 weeks ago
             ),
             Project(
                 name: "Planned Cardigan",
-                needleSize: 6.0,
                 status: .planned
             ),
             Project(
                 name: "On Hold Socks",
-                needleSize: 2.5,
                 status: .onHold,
                 dateStarted: Date.now.addingTimeInterval(-259200) // 3 days ago
             ),
             Project(
                 name: "Frogged Sweater",
-                needleSize: 4.5,
                 status: .frogged,
                 dateStarted: Date.now.addingTimeInterval(-864000) // 10 days ago
             )

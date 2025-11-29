@@ -44,7 +44,6 @@ struct StashView: View {
             Text("Yarn count: \(yarns.count)")
                 .font(.headline)
             
-            // Test button to add yarn
             Button("Add Sample Yarns") {
                 for yarn in YarnStash.samples {
                     modelContext.insert(yarn)

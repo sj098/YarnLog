@@ -139,7 +139,7 @@ struct YarnDetailView: View {
                     Text("Delete")) {
                         deleteYarn(yarn)
                     }
-                )
+            )
         }
     }
 }

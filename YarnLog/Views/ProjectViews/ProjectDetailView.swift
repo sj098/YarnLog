@@ -10,10 +10,19 @@ import SwiftData
 
 struct ProjectDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @State var selectedHex: Color = .gray
     @State private var selectedImage: UIImage? = nil
     @State private var showImagePicker = false
+    @State private var showEditProject = false
+    @State private var showDeleteAlert = false
     var project: Project
+    
+    private func deleteProject(_ project: Project) {
+        modelContext.delete(project)
+        try? modelContext.save()
+        dismiss()
+    }
     
     var body: some View {
         ScrollView {
@@ -21,7 +30,7 @@ struct ProjectDetailView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading) {
                         InfoRowView(label: "Pattern", value: project.pattern ?? "")
-                        InfoRowView(label: "Needles", value: String(project.needleSize))
+                        InfoRowView(label: "Needles", value: String(project.needleSize ?? ""))
                         InfoRowView(label: "Project Gauge", value: project.projectGauge ?? "")
                         InfoRowView(label: "My Gauge", value: project.gauge ?? "")
                         InfoRowView(label: "Size", value: project.size ?? "")
@@ -73,6 +82,24 @@ struct ProjectDetailView: View {
             }
             .padding(20)
         }
+        .navigationTitle("\(project.name)")
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    showEditProject = true
+                } label: {
+                    Image(systemName: "pencil")
+                }
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    showDeleteAlert = true
+                } label: {
+                    Image(systemName: "trash")
+                        .foregroundColor(.red)
+                }
+            }
+        }
         .onAppear {
             if let photoData = project.photo {
                 selectedImage = UIImage(data: photoData)
@@ -87,7 +114,20 @@ struct ProjectDetailView: View {
         .sheet(isPresented: $showImagePicker) {
             ImagePicker(selectedImage: $selectedImage, isPresented: $showImagePicker)
         }
-        .navigationTitle("\(project.name)")
+        .sheet(isPresented: $showEditProject) {
+            EditProjectView(project: project)
+        }
+        .alert(isPresented: $showDeleteAlert) {
+            Alert(
+                title: Text("Delete Project"),
+                message: Text("Are you sure you want to delete \(project.name)? This cannot be undone"),
+                primaryButton: .cancel(),
+                secondaryButton: .destructive(
+                    Text("Delete")) {
+                        deleteProject(project)
+                    }
+            )
+        }
     }
 }
 
