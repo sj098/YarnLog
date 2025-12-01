@@ -10,14 +10,21 @@ import SwiftData
 
 struct PatternsView: View {
     @Query var patterns: [Pattern]
-    @Environment(\.modelContext) private var modelContext  // ← Add this
+    @Environment(\.modelContext) private var modelContext
+    @State private var showAddPattern = false
+    @State private var showDeleteAlert = false
+    @State private var patternToDelete: Pattern? = nil
+    
+    private func deletePattern(_ pattern: Pattern) {
+        modelContext.delete(pattern)
+        try? modelContext.save()
+    }
     
     var body: some View {
         VStack {
             Text("Pattern count: \(patterns.count)")
                 .font(.headline)
             
-            // ← Add this button
             Button("Add Sample Patterns") {
                 for pattern in Pattern.samples {
                     modelContext.insert(pattern)
@@ -37,14 +44,22 @@ struct PatternsView: View {
                     NavigationLink(value: pattern) {
                         Text(pattern.name)
                     }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            patternToDelete = pattern
+                            showDeleteAlert = true
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
                 }
                 .navigationDestination(for: Pattern.self) { pattern in
                     PatternDetailView(pattern: pattern)
                 }
             }
         }
+        .navigationTitle("My Patterns")
         .toolbar {
-            // Just search button for now
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: {
                     print("Search Ravelry Patterns")
@@ -52,9 +67,39 @@ struct PatternsView: View {
                     Image(systemName: "magnifyingglass")
                 }
             }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: {
+                    showAddPattern = true
+                }) {
+                    Image(systemName: "plus")
+                }
+            }
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button(action: {
+                    print("Filter Patterns")
+                }) {
+                    Image(systemName: "line.3.horizontal.decrease")
+                }
+            }
         }
         .searchable(text: .constant(""), prompt: "Search saved patterns")
-        .navigationTitle("My Patterns")
+
+        .sheet(isPresented: $showAddPattern) {
+            AddPatternView()
+        }
+        .alert(isPresented: $showDeleteAlert) {
+            Alert(
+                title: Text("Delete Pattern"),
+                message: Text("Are you sure you want to delete \(patternToDelete?.name ?? "this pattern")? This cannot be undone"),
+                primaryButton: .cancel(),
+                secondaryButton: .destructive(
+                    Text("Delete")) {
+                        if let pattern = patternToDelete {
+                                deletePattern(pattern)
+                            }
+                    }
+                )
+        }
     }
 }
 

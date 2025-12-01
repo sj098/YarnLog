@@ -13,15 +13,15 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-enum CraftType: Int, Codable {
-    case crochet = 1
-    case knitting = 2
+enum CraftType: String, Codable, CaseIterable {
+    case crochet = "Crochet"
+    case knitting = "Knitting"
 }
 
 @Model
 class Pattern: Hashable {
     var id: UUID // unique ID for project entry
-    @Attribute(.unique) var patternID: Int // Pattern ID from RavelryAPI
+    @Attribute(.unique) var patternID: Int? // Pattern ID from RavelryAPI
     var name: String // Pattern name from RavelryAPI
     var designer: String // Designer from RavelryAPI
     var craft: CraftType // crochet (1) or knitting (2) from RavelryAPI
@@ -45,7 +45,7 @@ class Pattern: Hashable {
         notes ?? ""
     }
     
-    init(patternID: Int, name: String, designer: String, craft: CraftType, link: String, img: String? = nil, gauge: String? = nil, needles: String? = nil, yardage: String? = nil, usedForProject: Bool = false, purchased: Bool = false, notes: String? = nil) {
+    init(patternID: Int?, name: String, designer: String, craft: CraftType, link: String, img: String? = nil, gauge: String? = nil, needles: String? = nil, yardage: String? = nil, usedForProject: Bool = false, purchased: Bool = false, notes: String? = nil) {
         self.id = UUID()
         self.patternID = patternID
         self.name = name

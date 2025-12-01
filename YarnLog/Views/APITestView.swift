@@ -53,18 +53,16 @@ struct APITestView: View {
         print("\n=== Testing Craft Enum Conversion ===")
         
         // Test crochet (id = 1)
-        if let crochet = CraftType(rawValue: 1) {
-            print("✅ ID 1 → \(crochet)")  // Should be .crochet
-        }
+        let crochet = CraftType.fromRavelryID(1)
+        print("✅ ID 1 → \(crochet)")
         
         // Test knitting (id = 2)
-        if let knitting = CraftType(rawValue: 2) {
-            print("✅ ID 2 → \(knitting)")  // Should be .knitting
-        }
+        let knitting = CraftType.fromRavelryID(2)
+        print("✅ ID 2 → \(knitting)")
         
         // Test invalid (id = 999)
-        let invalid = CraftType(rawValue: 999) ?? .knitting
-        print("✅ ID 999 → \(invalid) (defaulted)")  // Should default to .knitting
+        let invalid = CraftType.fromRavelryID(999)
+        print("✅ ID 999 → \(invalid) (defaulted)") 
     }
     
     func testPatternConversion() {

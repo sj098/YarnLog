@@ -71,7 +71,7 @@ extension RavelryPatternDetailResponse.Pattern {
         let patternID = self.id
         let name = self.name
         let designer = self.patternAuthor.name
-        let craft = CraftType(rawValue: self.craft.id) ?? .knitting
+        let craft = CraftType.fromRavelryID(self.craft.id)
         let link = "https://www.ravelry.com/patterns/library/\(self.id)"
         let img = self.photos?.squareURL
         let gauge: String?
@@ -150,4 +150,15 @@ extension RavelrySearchResponse.Patterns {
     }
 }
 
-
+extension CraftType {
+    static func fromRavelryID(_ ravelryID: Int) -> CraftType {
+        switch ravelryID {
+        case 1:
+            return .crochet
+        case 2:
+            return .knitting
+        default:
+            return .knitting
+        }
+    }
+}
