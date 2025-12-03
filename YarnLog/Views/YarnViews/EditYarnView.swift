@@ -98,14 +98,16 @@ struct EditYarnView: View {
     
     var body: some View {
         NavigationStack {
+            Text("*Required fields are marked with an asterisk**")
+                .font(.footnote)
             Form {
                 HStack {
-                    Text("Yarn Name: ")
+                    Text("Yarn Name*: ")
                     TextField("Enter yarn name", text: $name)
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {
-                    Text("Yarn Brand: ")
+                    Text("Yarn Brand*: ")
                     TextField("Enter yarn brand", text: $brand)
                         .multilineTextAlignment(.trailing)
                 }
@@ -124,20 +126,20 @@ struct EditYarnView: View {
                     Text(" meters")
                 }
                 HStack {
-                    Text("Grams: ")
+                    Text("Grams*: ")
                     TextField("Enter grams", text: $weightString)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
                     Text(" grams")
                 }
                 HStack {
-                    Text("Yarn Color: ")
+                    Text("Yarn Color*: ")
                     TextField("Enter yarn color", text: $yarnColor)
                         .multilineTextAlignment(.trailing)
                 }
                 
                 HStack {
-                    Text("Fiber Content: ")
+                    Text("Fiber Content*: ")
                     TextField("Enter fiber content", text: $fiberContent)
                         .multilineTextAlignment(.trailing)
                 }
@@ -151,7 +153,7 @@ struct EditYarnView: View {
                     }
                 }
                 HStack {
-                    Text("Quantity in Stash: ")
+                    Text("Quantity in Stash*: ")
                     TextField("Enter quantity", text: $quantityString)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)

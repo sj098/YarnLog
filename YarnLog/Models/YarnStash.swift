@@ -31,6 +31,7 @@ class YarnStash: Hashable {
     var photo: Data? // photo of yarn
     var hexCode: String? // hex code from ColorAPI
     var suggestedColor: String? // color name from ColorAPI
+    @Relationship(inverse: \Project.yarns) var projects: [Project]?
     
     @Transient var hexColor: Color {
         return Color.blue

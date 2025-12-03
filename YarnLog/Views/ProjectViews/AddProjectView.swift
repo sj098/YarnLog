@@ -60,9 +60,11 @@ struct AddProjectView: View {
     
     var body: some View {
         NavigationStack {
+            Text("*Required fields are marked with an asterisk**")
+                .font(.footnote)
             Form {
                 HStack {
-                    Text("Project Name: ")
+                    Text("Project Name*: ")
                     TextField("Enter project name", text: $name)
                         .multilineTextAlignment(.trailing)
                 }

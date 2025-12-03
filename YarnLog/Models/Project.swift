@@ -33,7 +33,7 @@ enum ProjectStatus: String, Codable, CaseIterable {
     var icon: String {
             switch self {
             case .planned: return "calendar"
-            case .inProgress: return "arrow.clockwise"
+            case .inProgress: return "progress.indicator"
             case .onHold: return "pause.circle"
             case .completed: return "checkmark.circle.fill"
             case .frogged: return "scissors"

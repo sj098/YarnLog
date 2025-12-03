@@ -24,8 +24,8 @@ struct AddYarnView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var name: String = ""
     @State private var brand: String = ""
-    @State private var yardageString: String = ""
-    @State private var meterageString: String = ""
+    @State private var lengthString: String = ""
+    @State private var lengthUnit: String = "yards"
     @State private var weightString: String = ""
     @State private var yarnColor: String = ""
     @State private var fiberContent: String = ""
@@ -43,7 +43,7 @@ struct AddYarnView: View {
         !thickness.trimmingCharacters(in: .whitespaces).isEmpty &&
         (Int(weightString) ?? 0) > 0 &&
         (Int(quantityString) ?? 0) > 0  &&
-        ((Int(yardageString) ?? 0) > 0 || (Int(meterageString) ?? 0) > 0)
+        (Int(lengthString) ?? 0) > 0
     }
     
     func displayError() {
@@ -55,8 +55,17 @@ struct AddYarnView: View {
             return
         }
         let weightInt = Int(weightString) ?? 0
-        let yardageInt = Int(yardageString)
-        let meterageInt = Int(meterageString)
+        let lengthValue = Int(lengthString) ?? 0
+        let yardageInt: Int?
+        let meterageInt: Int?
+        
+        if lengthUnit == "yards" {
+            yardageInt = lengthValue
+            meterageInt = nil
+        } else {
+            yardageInt = nil
+            meterageInt = lengthValue
+        }
         let quantityInt = Int(quantityString) ?? 1
         let hexCode = selectedColor.toHex()
         let newYarn = YarnStash(
@@ -84,51 +93,52 @@ struct AddYarnView: View {
     
     var body: some View {
         NavigationStack {
+            Text("*Required fields are marked with an asterisk**")
+                .font(.footnote)
             Form {
                 HStack {
-                    Text("Yarn Name: ")
+                    Text("Yarn Name*: ")
                     TextField("Enter yarn name", text: $name)
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {
-                    Text("Yarn Brand: ")
+                    Text("Yarn Brand*: ")
                     TextField("Enter yarn brand", text: $brand)
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {
-                    Text("Yardage: ")
-                    TextField("Enter yardage", text: $yardageString)
-                        .keyboardType(.numberPad)
-                        .multilineTextAlignment(.trailing)
-                    Text(" yards")
+                    Text("Length*: ")
+                    Spacer()
+                        TextField("Enter length", text: $lengthString)
+                            .keyboardType(.numberPad)
+                            .frame(width: 100)
+                        Picker("Unit", selection: $lengthUnit) {
+                            Text("yd").tag("yards")
+                            Text("m").tag("meters")
+                        }
+                        .frame(width: 75)
+                        .pickerStyle(.segmented)
                 }
                 HStack {
-                    Text("Meterage: ")
-                    TextField("Enter meterage", text: $meterageString)
-                        .keyboardType(.numberPad)
-                        .multilineTextAlignment(.trailing)
-                    Text(" meters")
-                }
-                HStack {
-                    Text("Grams: ")
+                    Text("Grams*: ")
                     TextField("Enter grams", text: $weightString)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
                     Text(" grams")
                 }
                 HStack {
-                    Text("Yarn Color: ")
+                    Text("Yarn Color*: ")
                     TextField("Enter yarn color", text: $yarnColor)
                         .multilineTextAlignment(.trailing)
                 }
                 
                 HStack {
-                    Text("Fiber Content: ")
+                    Text("Fiber Content*: ")
                     TextField("Enter fiber content", text: $fiberContent)
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {
-                    Text("Weight: ")
+                    Text("Weight*: ")
                     Picker("", selection: $thickness) {
                         ForEach(YarnThickness.allCases, id: \.self) { thickness in
                             Text(thickness.rawValue)
@@ -137,7 +147,7 @@ struct AddYarnView: View {
                     }
                 }
                 HStack {
-                    Text("Quantity in Stash: ")
+                    Text("Quantity in Stash*: ")
                     TextField("Enter quantity", text: $quantityString)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)

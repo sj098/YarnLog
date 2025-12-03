@@ -51,11 +51,11 @@ extension Color {
 }
 
 extension Color {
-    static let plannedColor = Color(hex: "7FB3D5")
-    static let inProgressColor = Color(hex: "58D68D")
-    static let onHoldColor = Color(hex: "F7DC6F")
-    static let completedColor = Color(hex: "C39BD3")
-    static let froggedColor = Color(hex: "F1948A")
+    static let plannedColor = Color(hex: "2D658B")
+    static let inProgressColor = Color(hex: "14522E")
+    static let onHoldColor = Color(hex: "AE8D0A")
+    static let completedColor = Color(hex: "773E8E")
+    static let froggedColor = Color(hex: "801A0F")
 }
 
 extension Color {

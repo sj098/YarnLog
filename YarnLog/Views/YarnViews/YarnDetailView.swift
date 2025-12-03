@@ -72,6 +72,40 @@ struct YarnDetailView: View {
                 }
                 Divider()
                     .padding(.vertical, 8)
+                VStack {
+                    Text("Used in Projects")
+                        .font(.headline)
+                    if let projects = yarn.projects, !projects.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(projects) { project in
+                                NavigationLink(value: project) {
+                                    HStack {
+                                        Text(project.name)
+                                            .foregroundColor(.primary)
+                                        Spacer()
+                                        Text(project.status.rawValue)
+                                            .font(.caption)
+                                            .foregroundStyle(project.status.color)
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(.vertical, 4)
+                                }
+                            }
+                        }
+                    } else {
+                        Text("Not used in any projects yet")
+                            .foregroundStyle(.secondary)
+                            .padding(.vertical, 8)
+                    }
+                }
+                .padding(.vertical, 8)
+                .navigationDestination(for: Project.self) { project in  // ✅ Add this
+                    ProjectDetailView(project: project)
+                }
+                Divider()
+                    .padding(.vertical, 8)
                 
                 if let hexCode = yarn.hexCode {
                     PaletteColorView(

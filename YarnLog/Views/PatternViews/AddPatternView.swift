@@ -59,14 +59,16 @@ struct AddPatternView: View {
     
     var body: some View {
         NavigationStack {
+            Text("*Required fields are marked with an asterisk**")
+                .font(.footnote)
             Form {
                 HStack {
-                    Text("Pattern Name: ")
+                    Text("Pattern Name*: ")
                     TextField("Enter pattern name", text: $name)
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {
-                    Text("Designer Name: ")
+                    Text("Designer Name*: ")
                     TextField("Enter designer name", text: $designer)
                         .multilineTextAlignment(.trailing)
                 }
@@ -80,7 +82,7 @@ struct AddPatternView: View {
                     }
                 }
                 HStack {
-                    Text("Pattern Link: ")
+                    Text("Pattern Link*: ")
                     TextField("Enter ravelry link", text: $link)
                         .multilineTextAlignment(.trailing)
                 }
