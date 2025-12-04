@@ -16,6 +16,7 @@ struct YarnDetailView: View {
     @State private var showImagePicker = false
     @State private var showEditYarn = false
     @State private var showDeleteAlert = false
+    @State private var showProjectSelector = false
     var yarn: YarnStash
     
     
@@ -25,106 +26,154 @@ struct YarnDetailView: View {
         dismiss()
     }
     
+    private func unlinkProject(_ project: Project) {
+        if let index = project.yarns.firstIndex(of: yarn) {
+            project.yarns.remove(at: index)
+            try? modelContext.save()
+        }
+    }
+    
+    private var infoSection: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading) {
+                InfoRowView(label: "Brand", value: yarn.brand)
+                InfoRowView(label: "Length", value: yarn.displayLength(unit: measurementUnit) + " / " + "\(String(yarn.weight)) grams")
+                InfoRowView(label: "Weight", value: yarn.thickness)
+                InfoRowView(label: "Total length in stash", value: yarn.displayTotalLength(unit: measurementUnit))
+                InfoRowView(label: "Color", value: yarn.yarnColor)
+                InfoRowView(label: "Fiber", value: yarn.fiberContent)
+                InfoRowView(label: "Quantity in stash", value: String(yarn.quantity))
+                InfoRowView(label: "Notes", value: yarn.notesText)
+            }
+            Spacer()
+            photoSection
+        }
+    }
+    
+    private var photoSection: some View {
+        VStack {
+            if let selectedImage = selectedImage {
+                Image(uiImage: selectedImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 50, height: 50)
+                    .cornerRadius(5)
+                Button {
+                    showImagePicker = true
+                } label: {
+                    Text("Change Photo")
+                        .font(.caption)
+                }
+            } else {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(width: 100, height: 100)
+                    .overlay(
+                        Text("No photo yet")
+                            .font(.caption)
+                    )
+                Button {
+                    showImagePicker = true
+                } label: {
+                    Text("Add Photo")
+                }
+            }
+        }
+    }
+    
+    private var projectsList: some View {
+        List {
+            ForEach(yarn.projects ?? []) { project in
+                NavigationLink(value: project) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(project.name)
+                                .font(.headline)
+                            Text(project.status.rawValue)
+                                .font(.caption)
+                                .foregroundStyle(project.status.color)
+                        }
+                        Spacer()
+                    }
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button(role: .destructive) {
+                        unlinkProject(project)
+                    } label: {
+                        Label("Remove", systemImage: "trash")
+                    }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .frame(height: CGFloat((yarn.projects?.count ?? 0) * 60))
+    }
+    
+    private var projectsSection: some View {
+        VStack {
+            HStack {
+                Text("Used in Projects")
+                    .font(.headline)
+                Spacer()
+                Button {
+                    showProjectSelector = true
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                }
+            }
+            
+            if let projects = yarn.projects, !projects.isEmpty {
+                projectsList
+            } else {
+                Text("Not used in any projects yet")
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 8)
+            }
+        }
+        .padding(.vertical, 8)
+        .navigationDestination(for: Project.self) { project in
+            ProjectDetailView(project: project)
+        }
+    }
+    
+    private var colorPaletteSection: some View {
+        Group {
+            if let hexCode = yarn.hexCode {
+                PaletteColorView(
+                    hexCode: hexCode,
+                    paletteMode: "analogic"
+                )
+            } else {
+                VStack {
+                    Text("No color set for this yarn")
+                        .foregroundColor(.secondary)
+                        .font(.caption)
+                    Text("Add a hex code to generate palettes")
+                        .foregroundColor(.secondary)
+                        .font(.caption2)
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color(.systemGray6))
+                .cornerRadius(12)
+            }
+        }
+    }
+    
     var body: some View {
         ScrollView {
             VStack {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading) {
-                        InfoRowView(label: "Brand", value: yarn.brand)
-                        InfoRowView(label: "Length", value: yarn.displayLength(unit: measurementUnit) + " / " + "\(String(yarn.weight)) grams")
-                        InfoRowView(label: "Weight", value: yarn.thickness)
-                        InfoRowView(label: "Total length in stash", value: yarn.displayTotalLength(unit: measurementUnit))
-                        InfoRowView(label: "Color", value: yarn.yarnColor)
-                        InfoRowView(label: "Fiber", value: yarn.fiberContent)
-                        InfoRowView(label: "Quantity in stash", value: String(yarn.quantity))
-                        InfoRowView(label: "Notes", value: yarn.notesText)
-                    }
-                    Spacer()
-                    VStack {
-                        if let selectedImage = selectedImage {
-                            Image(uiImage: selectedImage)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 50, height: 50)
-                                .cornerRadius(5)
-                            Button {
-                                showImagePicker = true
-                            } label: {
-                                Text("Change Photo")
-                                    .font(.caption)
-                            }
-                        }
-                        else {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.gray.opacity(0.3))
-                                .frame(width: 100, height: 100)
-                                .overlay(
-                                    Text("No photo yet")
-                                        .font(.caption)
-                                )
-                            Button {
-                                showImagePicker = true
-                            } label: {
-                                Text("Add Photo")
-                            }
-                        }
-                    }
-                }
-                Divider()
-                    .padding(.vertical, 8)
-                VStack {
-                    Text("Used in Projects")
-                        .font(.headline)
-                    if let projects = yarn.projects, !projects.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(projects) { project in
-                                NavigationLink(value: project) {
-                                    HStack {
-                                        Text(project.name)
-                                            .foregroundColor(.primary)
-                                        Spacer()
-                                        Text(project.status.rawValue)
-                                            .font(.caption)
-                                            .foregroundStyle(project.status.color)
-                                        Image(systemName: "chevron.right")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .padding(.vertical, 4)
-                                }
-                            }
-                        }
-                    } else {
-                        Text("Not used in any projects yet")
-                            .foregroundStyle(.secondary)
-                            .padding(.vertical, 8)
-                    }
-                }
-                .padding(.vertical, 8)
-                .navigationDestination(for: Project.self) { project in  // ✅ Add this
-                    ProjectDetailView(project: project)
-                }
+                infoSection
+                
                 Divider()
                     .padding(.vertical, 8)
                 
-                if let hexCode = yarn.hexCode {
-                    PaletteColorView(
-                        hexCode: hexCode,
-                        paletteMode: "analogic"
-                    )
-                } else {
-                    VStack {
-                        Text("No color set for this yarn")
-                            .foregroundColor(.secondary)
-                            .font(.caption)
-                        Text("Add a hex code to generate palettes")
-                            .foregroundColor(.secondary)
-                            .font(.caption2)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color(.systemGray6))
-                    .cornerRadius(12)                }
+                projectsSection
+                
+                Divider()
+                    .padding(.vertical, 8)
+                
+                colorPaletteSection
             }
             .padding(20)
         }
@@ -163,6 +212,9 @@ struct YarnDetailView: View {
         }
         .sheet(isPresented: $showEditYarn) {
             EditYarnView(yarn: yarn)
+        }
+        .sheet(isPresented: $showProjectSelector) {
+            YarnProjectSelectorView(yarn: yarn) 
         }
         .alert(isPresented: $showDeleteAlert) {
             Alert(

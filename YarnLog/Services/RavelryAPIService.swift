@@ -80,30 +80,35 @@ class RavelryAPIService {
         }
         
         let url = try buildRavelryURL(
-                path: "/patterns/search.json",
-                parameters: [URLQueryItem(name: "query", value: trimmedQuery)]
-            )
+            path: "/patterns/search.json",
+            parameters: [URLQueryItem(name: "query", value: trimmedQuery)]
+        )
         
         let data = try await executeAuthenticatedRequest(url)
-
+        
         return try decodeJSON(data, as: RavelrySearchResponse.self)
     }
     
-    // Parameter: pattern ID
-    // Returns: RavelrySearchResponse
-    // Throws: RavelryAPIError
     func getPatternDetail(patternID: Int) async throws -> RavelryPatternDetailResponse {
         guard patternID > 0 else {
             throw RavelryAPIError.invalidPatternID
         }
         
+        // ✅ Make sure this is the correct path
         let url = try buildRavelryURL(
-                path: "/patterns/\(patternID).json",
-                parameters: []  // No query parameters for detail endpoint
-            )
+            path: "/patterns/\(patternID).json",  // Should be this format
+            parameters: []
+        )
+        
+        print("🌐 Fetching: \(url.absoluteString)")  // ✅ Debug - see actual URL
         
         let data = try await executeAuthenticatedRequest(url)
-
+        
+        // ✅ Debug: See what we got
+        if let jsonString = String(data: data, encoding: .utf8) {
+            print("📡 Response: \(jsonString.prefix(500))")  // First 500 chars
+        }
+        
         return try decodeJSON(data, as: RavelryPatternDetailResponse.self)
     }
 }

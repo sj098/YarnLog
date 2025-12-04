@@ -12,7 +12,7 @@ struct AddProjectView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var name: String = ""
-    @State private var pattern: String = ""
+    @State private var patternName: String = ""
     @State private var needleSize: String = ""
     //@State private var yarns: YarnStash = nil
     @State private var projectGauge: String = ""
@@ -42,7 +42,7 @@ struct AddProjectView: View {
         dateStarted: dateStarted
         )
         
-        newProject.pattern = pattern.isEmpty ? nil : pattern
+        newProject.patternName = patternName.isEmpty ? nil : patternName
         newProject.needleSize = needleSize.isEmpty ? nil : needleSize
         newProject.projectGauge = projectGauge.isEmpty ? nil : projectGauge
         newProject.gauge = gauge.isEmpty ? nil : gauge
@@ -70,7 +70,7 @@ struct AddProjectView: View {
                 }
                 HStack {
                     Text("Pattern: ")
-                    TextField("Enter pattern name", text: $pattern)
+                    TextField("Enter pattern name", text: $patternName)
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {

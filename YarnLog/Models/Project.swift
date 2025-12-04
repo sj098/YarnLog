@@ -46,9 +46,8 @@ enum ProjectStatus: String, Codable, CaseIterable {
 class Project: Hashable {
     var id: UUID // unique ID for project entry
     var name: String // project name
-    var pattern: String? // pattern used for project
+    var patternName: String? // pattern used for project
     var needleSize: String? // needle or hook size
-    @Relationship(deleteRule: .nullify) var yarns: [YarnStash] // yarns project is made of
     var projectGauge: String? // gauge of project
     var gauge: String? // gauge of knitter/crocheter
     var size: String? // size chosen to make from pattern
@@ -57,6 +56,8 @@ class Project: Hashable {
     var dateEnded: Date? // date project finished
     var photo: Data? // photo of project
     var notes: String? // any notes on the project
+    @Relationship(deleteRule: .nullify) var yarns: [YarnStash] // yarns project is made of
+    @Relationship(deleteRule: .nullify) var pattern: Pattern?  // patterns project uses
     
     @Transient var statusColor: Color {
         status.color

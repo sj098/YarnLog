@@ -87,19 +87,28 @@ struct APITestView: View {
     }
     
     func createMockRavelryPattern() -> RavelryPatternDetailResponse.Pattern {
+        let photo = RavelryPatternDetailResponse.Pattern.Photos(
+            id: 123,
+            squareURL: "https://example.com/photo.jpg"
+        )
         return RavelryPatternDetailResponse.Pattern(
-            id: Int.random(in: 1...99999),  // Random ID to create unique patterns
+            id: Int.random(in: 1...99999),
             name: "Test Pattern \(Int.random(in: 1...100))",
-            craft: RavelryPatternDetailResponse.Pattern.Craft(id: 2, name: "Knitting"),
+            craft: RavelryPatternDetailResponse.Pattern.Craft(
+                id: 2,
+                name: "Knitting"
+            ),
             patternAuthor: RavelryPatternDetailResponse.Pattern.PatternAuthor(
                 id: 1,
                 name: "Test Designer"
             ),
-            photos: nil,
-            gauge: "20 sts",
-            rowGauge: "28 rows",
+            photos: [photo],
+            gauge: 22.0,
+            gaugePattern: "Stockinette on larger needles",
+            rowGauge: 30.0,
             patternNeedleSizes: [
-                RavelryPatternDetailResponse.Pattern.PatternNeedleSizes(metric: 4.5)
+                RavelryPatternDetailResponse.Pattern.PatternNeedleSizes(metric: 4.5),
+                RavelryPatternDetailResponse.Pattern.PatternNeedleSizes(metric: 5.0)
             ],
             yardage: 800,
             yardageMax: 1000

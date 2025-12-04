@@ -17,6 +17,8 @@ struct ProjectDetailView: View {
     @State private var showEditProject = false
     @State private var showDeleteAlert = false
     @State private var showYarnSelector = false
+    @State private var showPatternSelector = false
+    
     var project: Project
     
     private func deleteProject(_ project: Project) {
@@ -29,6 +31,76 @@ struct ProjectDetailView: View {
         if let index = project.yarns.firstIndex(of: yarn) {
             project.yarns.remove(at: index)
             try? modelContext.save()
+        }
+    }
+    
+    private func unlinkPattern() {
+        project.pattern = nil
+        try? modelContext.save()
+    }
+    
+    private var statusBadge: some View {
+        HStack {
+            Image(systemName: project.status.icon)
+                .foregroundStyle(project.status.color)
+            Text(project.status.rawValue)
+                .font(.subheadline)
+                .foregroundStyle(project.status.color)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(
+            Capsule()
+                .fill(project.status.color.opacity(0.15))
+        )
+        .animation(.easeInOut, value: project.status)
+    }
+    
+    private var infoSection: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading) {
+                InfoRowView(label: "Pattern", value: project.patternName ?? "")
+                InfoRowView(label: "Needles", value: project.needleSize ?? "")
+                InfoRowView(label: "Project Gauge", value: project.projectGauge ?? "")
+                InfoRowView(label: "My Gauge", value: project.gauge ?? "")
+                InfoRowView(label: "Size", value: project.size ?? "")
+                InfoRowView(label: "Date Started", value: project.dateStarted?.formatted(.dateTime.month(.abbreviated).day().year()) ?? "")
+                InfoRowView(label: "Date Ended", value: project.dateEnded?.formatted(.dateTime.month(.abbreviated).day().year()) ?? "")
+                InfoRowView(label: "Status", value: project.status.rawValue)
+            }
+            Spacer()
+            photoSection
+        }
+    }
+    
+    private var photoSection: some View {
+        VStack {
+            if let selectedImage = selectedImage {
+                Image(uiImage: selectedImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 50, height: 50)
+                    .cornerRadius(5)
+                Button {
+                    showImagePicker = true
+                } label: {
+                    Text("Change Photo")
+                        .font(.caption)
+                }
+            } else {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(width: 100, height: 100)
+                    .overlay(
+                        Text("No photo yet")
+                            .font(.caption)
+                    )
+                Button {
+                    showImagePicker = true
+                } label: {
+                    Text("Add Photo")
+                }
+            }
         }
     }
     
@@ -60,99 +132,112 @@ struct ProjectDetailView: View {
         .frame(height: CGFloat(project.yarns.count * 60))
     }
     
-    var body: some View {
-        ScrollView {
-            VStack {
-                HStack {
-                    Image(systemName: project.status.icon)
-                        .foregroundStyle(project.status.color)
-                    Text(project.status.rawValue)
-                        .font(.subheadline)
-                        .foregroundStyle(project.status.color)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(
-                    Capsule()
-                        .fill(project.status.color.opacity(0.15))
-                )
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading) {
-                        InfoRowView(label: "Pattern", value: project.pattern ?? "")
-                        InfoRowView(label: "Needles", value: project.needleSize ?? "")
-                        InfoRowView(label: "Project Gauge", value: project.projectGauge ?? "")
-                        InfoRowView(label: "My Gauge", value: project.gauge ?? "")
-                        InfoRowView(label: "Size", value: project.size ?? "")
-                        InfoRowView(label: "Date Started", value: project.dateStarted?.formatted(.dateTime.month(.abbreviated).day().year()) ?? "")
-                        InfoRowView(label: "Date Ended", value: project.dateEnded?.formatted(.dateTime.month(.abbreviated).day().year()) ?? "")
-                        InfoRowView(label: "Status", value: project.status.rawValue)
-                    }
-                    Spacer()
-                    VStack {
-                        if let selectedImage = selectedImage {
-                            Image(uiImage: selectedImage)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 50, height: 50)
-                                .cornerRadius(5)
-                            Button {
-                                showImagePicker = true
-                            } label: {
-                                Text("Change Photo")
-                                    .font(.caption)
-                            }
-                        }
-                        else {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(Color.gray.opacity(0.3))
-                                .frame(width: 100, height: 100)
-                                .overlay(
-                                    Text("No photo yet")
-                                        .font(.caption)
-                                )
-                            Button {
-                                showImagePicker = true
-                            } label: {
-                                Text("Add Photo")
-                            }
-                        }
-                    }
-                }
-                Divider()
-                    .padding(.vertical, 8)
-                VStack {
-                    HStack{
-                        Text("Yarns Used")
-                            .font(.headline)
-                        Spacer()
-                        Button {
-                            showYarnSelector = true
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                        }
-                    }
-                    if project.yarns.isEmpty {
-                        Text("No yarns added yet")
-                            .foregroundStyle(.secondary)
-                            .padding(.vertical, 8)
-                    } else {
-                        yarnsList
-                    }
-                }
-                .padding(.vertical, 8)
-                
-                Divider()
-                    .padding(.vertical, 8)
-                Text("Project Color Scheme")
-                    .font(.headline)
-                ColorPicker("Choose a Color", selection: $selectedHex)
-                PaletteColorView(
-                    hexCode: selectedHex.toHex(),
-                    paletteMode: "complement"
-                )
-            }
-            .padding(20)
+    private var colorSchemeSection: some View {
+        VStack(alignment: .leading) {
+            Text("Project Color Scheme")
+                .font(.headline)
+            ColorPicker("Choose a Color", selection: $selectedHex)
+            PaletteColorView(
+                hexCode: selectedHex.toHex(),
+                paletteMode: "complement"
+            )
         }
+    }
+    
+    private var patternSection: some View {
+        VStack {
+            HStack {
+                Text("Pattern Used")
+                    .font(.headline)
+                Spacer()
+                Button {
+                    showPatternSelector = true
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                }
+            }
+            
+            if let pattern = project.pattern {
+                List {
+                    NavigationLink(value: pattern) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(pattern.name)
+                                    .font(.headline)
+                                Text("by \(pattern.designer)")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                        }
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            unlinkPattern()
+                        } label: {
+                            Label("Unlink", systemImage: "link.badge.minus")
+                        }
+                    }
+                }
+                .listStyle(.plain)
+                .frame(height: 60)
+            } else {
+                Text("No pattern linked yet")
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 8)
+            }
+        }
+        .padding(.vertical, 8)
+        .navigationDestination(for: Pattern.self) { pattern in
+            PatternDetailView(pattern: pattern)
+        }
+    }
+    private var yarnsSection: some View {
+         VStack {
+             HStack {
+                 Text("Yarns Used")
+                     .font(.headline)
+                 Spacer()
+                 Button {
+                     showYarnSelector = true
+                 } label: {
+                     Image(systemName: "plus.circle.fill")
+                 }
+             }
+             if project.yarns.isEmpty {
+                 Text("No yarns added yet")
+                     .foregroundStyle(.secondary)
+                     .padding(.vertical, 8)
+             } else {
+                 yarnsList
+             }
+         }
+         .padding(.vertical, 8)
+     }
+    
+    var body: some View {
+            ScrollView {
+                VStack {
+                    statusBadge
+                    infoSection
+                    
+                    Divider()
+                        .padding(.vertical, 8)
+                    
+                    yarnsSection
+                    
+                    Divider()
+                        .padding(.vertical, 8)
+                    
+                    patternSection
+                    
+                    Divider()
+                        .padding(.vertical, 8)
+                    
+                    colorSchemeSection
+                }
+                .padding(20)
+            }
         .navigationTitle(project.name)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -190,6 +275,9 @@ struct ProjectDetailView: View {
         }
         .sheet(isPresented: $showYarnSelector) {
             YarnSelectorView(project: project)
+        }
+        .sheet(isPresented: $showPatternSelector) {
+            PatternSelectorView(project: project)
         }
         .alert(isPresented: $showDeleteAlert) {
             Alert(

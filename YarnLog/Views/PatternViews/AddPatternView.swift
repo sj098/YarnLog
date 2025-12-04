@@ -21,6 +21,9 @@ struct AddPatternView: View {
     @State private var usedForProject: Bool = false
     @State private var purchased: Bool = false
     @State private var notes: String = ""
+    @State private var showRavelrySearch: Bool = false
+    @State private var selectedRavelryPattern: RavelrySearchResponse.PatternResult?
+
     
     var isFormValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty &&
@@ -62,6 +65,33 @@ struct AddPatternView: View {
             Text("*Required fields are marked with an asterisk**")
                 .font(.footnote)
             Form {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Pattern Link*: ")
+                    Spacer()
+                    if link.isEmpty {
+                        Button {
+                            showRavelrySearch = true
+                        } label: {
+                            HStack {
+                                Image(systemName: "magnifyingglass")
+                                Text("Search Ravelry")
+                            }
+                        }
+                    } else {
+                        HStack {
+                            Text(link)
+                                .font(.caption)
+                                .foregroundColor(.blue)
+                                .lineLimit(1)
+                            Spacer()
+                            Button("Change") {
+                                showRavelrySearch = true
+                            }
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        }
+                    }
+                }
                 HStack {
                     Text("Pattern Name*: ")
                     TextField("Enter pattern name", text: $name)
@@ -80,11 +110,6 @@ struct AddPatternView: View {
                                 .tag(craft)
                         }
                     }
-                }
-                HStack {
-                    Text("Pattern Link*: ")
-                    TextField("Enter ravelry link", text: $link)
-                        .multilineTextAlignment(.trailing)
                 }
                 HStack {
                     Text("Pattern gauge: ")
@@ -136,6 +161,36 @@ struct AddPatternView: View {
                         savePattern()
                     }
                     .disabled(!isFormValid)
+                }
+            }
+            .sheet(isPresented: $showRavelrySearch) {
+                RavelrySearchView(selectedPattern: $selectedRavelryPattern)
+            }
+            .onChange(of: selectedRavelryPattern?.id) { oldValue, newValue in
+                if let pattern = selectedRavelryPattern {
+                    name = pattern.name
+                    designer = pattern.designer.name
+                    link = "https://www.ravelry.com/patterns/library/\(pattern.id)"
+                    
+                    if let craftInfo = pattern.craft {
+                        craft = CraftType.fromRavelryID(craftInfo.id)
+                    }
+                    if let mainGauge = pattern.gauge, let rowGauge = pattern.rowGauge {
+                        gauge = "\(mainGauge), \(rowGauge)"
+                    } else {
+                        gauge = pattern.gauge ?? pattern.rowGauge ?? ""
+                    }
+                    if let needleSizes = pattern.patternNeedleSizes, !needleSizes.isEmpty {
+                        let needleStrings = needleSizes.map { "\($0.metric) mm" }
+                        needles = needleStrings.joined(separator: ", ")
+                    }
+                    if let minYardage = pattern.yardage, let maxYardage = pattern.yardageMax {
+                        yardage = "\(minYardage) - \(maxYardage) yds"
+                    } else if let minYardage = pattern.yardage {
+                        yardage = "\(minYardage) yds"
+                    } else if let maxYardage = pattern.yardageMax {
+                        yardage = "\(maxYardage) yds"
+                    }
                 }
             }
         }

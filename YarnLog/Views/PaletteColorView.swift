@@ -18,6 +18,7 @@ struct PaletteColorView: View {
     @State var error: String? = nil
     @State var currentHex: String? = nil
     @State private var currentMode: String
+    @State private var colorCount: Int
     
     static var paletteModes = [
         "monochrome",
@@ -36,7 +37,7 @@ struct PaletteColorView: View {
         
         Task {
             do {
-                let palette = try await ColorAPIService.shared.getColorScheme(hex: hexCode, mode: currentMode, count: count ?? 5)
+                let palette = try await ColorAPIService.shared.getColorScheme(hex: hexCode, mode: currentMode, count: colorCount)
                 await MainActor.run {
                     self.fetchedPaletteData = palette
                     self.loadingStatus = false
@@ -50,14 +51,14 @@ struct PaletteColorView: View {
         }
     }
     
-
+    
     private func paletteDisplay(palette: ColorSchemeResponse) -> some View {
         let allColors = [hexCode] + palette.colors.map { $0.hex.clean }
-
+        
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 0) {
                 Color(hex: hexCode)
-                                .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity)
                 ForEach(palette.colors.indices, id: \.self) { index in
                     Color(hex: palette.colors[index].hex.clean)
                         .frame(maxWidth: .infinity)
@@ -71,13 +72,13 @@ struct PaletteColorView: View {
             )
             
             HStack(spacing: 0) {
-                        ForEach(allColors.indices, id: \.self) { index in
-                            Text("#\(allColors[index])")
-                                .font(.system(size: 10).monospaced())
-                                .foregroundColor(.secondary)
-                                .frame(maxWidth: .infinity)
-                        }
-                    }
+                ForEach(allColors.indices, id: \.self) { index in
+                    Text("#\(allColors[index])")
+                        .font(.system(size: 10).monospaced())
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
         }
     }
     
@@ -89,6 +90,7 @@ struct PaletteColorView: View {
             self.paletteMode = paletteMode
             self.allowEditing = allowEditing
             self._currentMode = State(initialValue: paletteMode)
+            self._colorCount = State(initialValue: 5)
         }
     
     
@@ -130,9 +132,24 @@ struct PaletteColorView: View {
                     Text("Quad").tag("quad")
                 }
                 .pickerStyle(.menu)
-                .onChange(of: currentMode) { _, _ in
+                .onChange(of: currentMode) { _, newMode in
+                    // ✅ Auto-set color count based on mode
+                    if newMode == "triad" {
+                        colorCount = 3
+                    } else if newMode == "quad" {
+                        colorCount = 4
+                    }
                     generatePalette()
                 }
+            }
+            HStack {
+                Text("Colors (1-10): ")
+                Spacer()
+                Stepper("\(colorCount) color(s)", value: $colorCount, in: 1...10)
+                    .disabled(currentMode == "triad" || currentMode == "quad")
+                    .onChange(of: colorCount) { _, _ in
+                        generatePalette()
+                    }
             }
             if let errorMessage = error {
                 Text(errorMessage)
@@ -147,6 +164,9 @@ struct PaletteColorView: View {
             }
         }
         .onAppear {
+            generatePalette()
+        }
+        .onChange(of: hexCode) { _, _ in
             generatePalette()
         }
     }

@@ -33,6 +33,9 @@ class Pattern: Hashable {
     var usedForProject: Bool // true = pattern was used for a project, false = pattern was not started yet
     var purchased: Bool // whether pattern was purchased
     var notes: String? // notes about the pattern that user enters
+    var photo: Data? // photo of pattern
+    
+    @Relationship(inverse: \Project.pattern) var projects: [Project]? // projects pattern is used in
     
     @Transient var craftDisplayName: String {
         switch craft {
@@ -45,7 +48,7 @@ class Pattern: Hashable {
         notes ?? ""
     }
     
-    init(patternID: Int?, name: String, designer: String, craft: CraftType, link: String, img: String? = nil, gauge: String? = nil, needles: String? = nil, yardage: String? = nil, usedForProject: Bool = false, purchased: Bool = false, notes: String? = nil) {
+    init(patternID: Int?, name: String, designer: String, craft: CraftType, link: String, img: String? = nil, gauge: String? = nil, needles: String? = nil, yardage: String? = nil, usedForProject: Bool = false, purchased: Bool = false, notes: String? = nil, photo: Data? = nil) {
         self.id = UUID()
         self.patternID = patternID
         self.name = name
@@ -59,6 +62,7 @@ class Pattern: Hashable {
         self.usedForProject = usedForProject
         self.purchased = purchased
         self.notes = notes
+        self.photo = photo
     }
 }
 
