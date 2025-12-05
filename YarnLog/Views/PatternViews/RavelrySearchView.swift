@@ -53,25 +53,18 @@ struct RavelrySearchView: View {
         
         Task {
             do {
-                print("🔍 Fetching details for pattern ID: \(pattern.id)")  // ✅ Debug
-                
                 let detailResponse = try await RavelryAPIService.shared.getPatternDetail(patternID: pattern.id)
-                
-                print("✅ Got detail response for: \(detailResponse.pattern.name)")  // ✅ Debug
-                
                 await MainActor.run {
                     selectedPattern = detailResponse.pattern.toSearchResult()
                     isSearching = false
                     dismiss()
                 }
             } catch let error as RavelryAPIError {
-                print("❌ Ravelry API Error: \(error.description)")  // ✅ Debug
                 await MainActor.run {
                     errorMessage = "Failed to load pattern details: \(error.description)"
                     isSearching = false
                 }
             } catch {
-                print("❌ Unknown Error: \(error)")  // ✅ Debug
                 await MainActor.run {
                     errorMessage = "Failed to load pattern details: \(error.localizedDescription)"
                     isSearching = false

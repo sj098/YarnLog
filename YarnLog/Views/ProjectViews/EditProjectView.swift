@@ -14,7 +14,6 @@ struct EditProjectView: View {
     @State private var name: String = ""
     @State private var patternName: String = ""
     @State private var needleSize: String = ""
-    //@State private var yarns: YarnStash = nil
     @State private var projectGauge: String = ""
     @State private var gauge: String = ""
     @State private var size: String = ""
@@ -42,10 +41,6 @@ struct EditProjectView: View {
 
     var isFormValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty
-    }
-    
-    func displayError() {
-        // show error
     }
     
     func saveProject() {

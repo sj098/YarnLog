@@ -8,17 +8,6 @@
 import SwiftUI
 import SwiftData
 
-enum YarnThickness: String, Codable, CaseIterable {
-    case lace = "Lace"
-    case fingering = "Fingering"
-    case sport = "Sport"
-    case dk = "DK"
-    case worsted = "Worsted"
-    case bulky = "Bulky"
-    case superBulky = "Super Bulky"
-    case jumbo = "Jumbo"
-}
-
 struct AddYarnView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -44,10 +33,6 @@ struct AddYarnView: View {
         (Int(weightString) ?? 0) > 0 &&
         (Int(quantityString) ?? 0) > 0  &&
         (Int(lengthString) ?? 0) > 0
-    }
-    
-    func displayError() {
-        // show error
     }
     
     func saveYarn() {

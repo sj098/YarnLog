@@ -94,19 +94,17 @@ class RavelryAPIService {
             throw RavelryAPIError.invalidPatternID
         }
         
-        // ✅ Make sure this is the correct path
         let url = try buildRavelryURL(
-            path: "/patterns/\(patternID).json",  // Should be this format
+            path: "/patterns/\(patternID).json",
             parameters: []
         )
         
-        print("🌐 Fetching: \(url.absoluteString)")  // ✅ Debug - see actual URL
+        print("🌐 Fetching: \(url.absoluteString)")
         
         let data = try await executeAuthenticatedRequest(url)
         
-        // ✅ Debug: See what we got
         if let jsonString = String(data: data, encoding: .utf8) {
-            print("📡 Response: \(jsonString.prefix(500))")  // First 500 chars
+            print("📡 Response: \(jsonString.prefix(500))")
         }
         
         return try decodeJSON(data, as: RavelryPatternDetailResponse.self)

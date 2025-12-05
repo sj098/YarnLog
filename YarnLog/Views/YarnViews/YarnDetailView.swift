@@ -161,71 +161,75 @@ struct YarnDetailView: View {
     }
     
     var body: some View {
-        ScrollView {
-            VStack {
-                infoSection
-                
-                Divider()
-                    .padding(.vertical, 8)
-                
-                projectsSection
-                
-                Divider()
-                    .padding(.vertical, 8)
-                
-                colorPaletteSection
-            }
-            .padding(20)
-        }
-        .navigationTitle(yarn.name)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    showEditYarn = true
-                } label: {
-                    Image(systemName: "pencil")
+        GeometryReader { geometry in
+            ScrollView {
+                VStack {
+                    infoSection
+                    Spacer()
+                    Divider()
+                        .padding(.vertical, 8)
+                    projectsSection
+                    Spacer()
+                    Divider()
+                        .padding(.vertical, 8)
+                    colorPaletteSection
                 }
+                .padding(20)
+                .frame(minHeight: geometry.size.height)
             }
-            
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    showDeleteAlert = true
-                } label: {
-                    Image(systemName: "trash")
-                        .foregroundColor(.red)
-                }
-            }
-        }
-        .onAppear {
-            if let photoData = yarn.photo {
-                selectedImage = UIImage(data: photoData)
-            }
-        }
-        .onChange(of: selectedImage) { oldValue, newValue in
-            if let newValue = newValue {
-                yarn.photo = newValue.jpegData(compressionQuality: 0.8)
-                try? modelContext.save()
-            }
-        }
-        .sheet(isPresented: $showImagePicker) {
-            ImagePicker(selectedImage: $selectedImage, isPresented: $showImagePicker)
-        }
-        .sheet(isPresented: $showEditYarn) {
-            EditYarnView(yarn: yarn)
-        }
-        .sheet(isPresented: $showProjectSelector) {
-            YarnProjectSelectorView(yarn: yarn) 
-        }
-        .alert(isPresented: $showDeleteAlert) {
-            Alert(
-                title: Text("Delete Yarn"),
-                message: Text("Are you sure you want to delete \(yarn.name)? This cannot be undone"),
-                primaryButton: .cancel(),
-                secondaryButton: .destructive(
-                    Text("Delete")) {
-                        deleteYarn(yarn)
+            .navigationTitle(yarn.name)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        showEditYarn = true
+                    } label: {
+                        Image(systemName: "pencil")
                     }
-            )
+                }
+                
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        showDeleteAlert = true
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundColor(.red)
+                    }
+                }
+            }
+            .onAppear {
+                if let photoData = yarn.photo {
+                    selectedImage = UIImage(data: photoData)
+                }
+            }
+            .onChange(of: selectedImage) { oldValue, newValue in
+                if let newValue = newValue {
+                    yarn.photo = newValue.jpegData(compressionQuality: 0.8)
+                    try? modelContext.save()
+                }
+            }
+            .fullScreenCover(isPresented: $showImagePicker) {
+                ImagePicker(selectedImage: $selectedImage, isPresented: $showImagePicker)
+                    .presentationDetents([.large])
+            }
+            .fullScreenCover(isPresented: $showEditYarn) {
+                EditYarnView(yarn: yarn)
+                    .presentationDetents([.large])
+            }
+            .fullScreenCover(isPresented: $showProjectSelector) {
+                YarnProjectSelectorView(yarn: yarn)
+                    .presentationDetents([.large])
+            }
+            .alert(isPresented: $showDeleteAlert) {
+                Alert(
+                    title: Text("Delete Yarn"),
+                    message: Text("Are you sure you want to delete \(yarn.name)? This cannot be undone"),
+                    primaryButton: .cancel(),
+                    secondaryButton: .destructive(
+                        Text("Delete")) {
+                            deleteYarn(yarn)
+                        }
+                )
+            }
         }
     }
 }

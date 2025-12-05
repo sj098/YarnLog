@@ -193,102 +193,107 @@ struct ProjectDetailView: View {
         }
     }
     private var yarnsSection: some View {
-         VStack {
-             HStack {
-                 Text("Yarns Used")
-                     .font(.headline)
-                 Spacer()
-                 Button {
-                     showYarnSelector = true
-                 } label: {
-                     Image(systemName: "plus.circle.fill")
-                 }
-             }
-             if project.yarns.isEmpty {
-                 Text("No yarns added yet")
-                     .foregroundStyle(.secondary)
-                     .padding(.vertical, 8)
-             } else {
-                 yarnsList
-             }
-         }
-         .padding(.vertical, 8)
-     }
+        VStack {
+            HStack {
+                Text("Yarns Used")
+                    .font(.headline)
+                Spacer()
+                Button {
+                    showYarnSelector = true
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                }
+            }
+            if project.yarns.isEmpty {
+                Text("No yarns added yet")
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 8)
+            } else {
+                yarnsList
+            }
+        }
+        .padding(.vertical, 8)
+    }
     
     var body: some View {
+        GeometryReader { geometry in
             ScrollView {
                 VStack {
                     statusBadge
                     infoSection
-                    
+                    Spacer()
                     Divider()
                         .padding(.vertical, 8)
-                    
                     yarnsSection
-                    
+                    Spacer()
                     Divider()
                         .padding(.vertical, 8)
-                    
                     patternSection
-                    
+                    Spacer()
                     Divider()
                         .padding(.vertical, 8)
-                    
                     colorSchemeSection
                 }
                 .padding(20)
+                .frame(minHeight: geometry.size.height)
+                
             }
-        .navigationTitle(project.name)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    showEditProject = true
-                } label: {
-                    Image(systemName: "pencil")
-                }
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    showDeleteAlert = true
-                } label: {
-                    Image(systemName: "trash")
-                        .foregroundColor(.red)
-                }
-            }
-        }
-        .onAppear {
-            if let photoData = project.photo {
-                selectedImage = UIImage(data: photoData)
-            }
-        }
-        .onChange(of: selectedImage) { oldValue, newValue in
-            if let newValue = newValue {
-                project.photo = newValue.jpegData(compressionQuality: 0.8)
-                try? modelContext.save()
-            }
-        }
-        .sheet(isPresented: $showImagePicker) {
-            ImagePicker(selectedImage: $selectedImage, isPresented: $showImagePicker)
-        }
-        .sheet(isPresented: $showEditProject) {
-            EditProjectView(project: project)
-        }
-        .sheet(isPresented: $showYarnSelector) {
-            YarnSelectorView(project: project)
-        }
-        .sheet(isPresented: $showPatternSelector) {
-            PatternSelectorView(project: project)
-        }
-        .alert(isPresented: $showDeleteAlert) {
-            Alert(
-                title: Text("Delete Project"),
-                message: Text("Are you sure you want to delete \(project.name)? This cannot be undone"),
-                primaryButton: .cancel(),
-                secondaryButton: .destructive(
-                    Text("Delete")) {
-                        deleteProject(project)
+            .navigationTitle(project.name)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        showEditProject = true
+                    } label: {
+                        Image(systemName: "pencil")
                     }
-            )
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        showDeleteAlert = true
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundColor(.red)
+                    }
+                }
+            }
+            .onAppear {
+                if let photoData = project.photo {
+                    selectedImage = UIImage(data: photoData)
+                }
+            }
+            .onChange(of: selectedImage) { oldValue, newValue in
+                if let newValue = newValue {
+                    project.photo = newValue.jpegData(compressionQuality: 0.8)
+                    try? modelContext.save()
+                }
+            }
+            .fullScreenCover(isPresented: $showImagePicker) {
+                ImagePicker(selectedImage: $selectedImage, isPresented: $showImagePicker)
+                    .presentationDetents([.fraction(0.9)])
+            }
+            .fullScreenCover(isPresented: $showEditProject) {
+                EditProjectView(project: project)
+                    .presentationDetents([.fraction(0.9)])
+            }
+            .fullScreenCover(isPresented: $showYarnSelector) {
+                YarnSelectorView(project: project)
+                    .presentationDetents([.fraction(0.9)])
+            }
+            .fullScreenCover(isPresented: $showPatternSelector) {
+                PatternSelectorView(project: project)
+                    .presentationDetents([.fraction(0.9)])
+            }
+            .alert(isPresented: $showDeleteAlert) {
+                Alert(
+                    title: Text("Delete Project"),
+                    message: Text("Are you sure you want to delete \(project.name)? This cannot be undone"),
+                    primaryButton: .cancel(),
+                    secondaryButton: .destructive(
+                        Text("Delete")) {
+                            deleteProject(project)
+                        }
+                )
+            }
         }
     }
 }

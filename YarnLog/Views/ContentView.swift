@@ -14,8 +14,8 @@ struct ContentView: View {
     
     var body: some View {
         VStack {
-            Text("Welcome to YarnLog!")
-            Text("Coming soon...")
+            Text("YarnLog")
+                .font(.largeTitle)
         }
     }
 }

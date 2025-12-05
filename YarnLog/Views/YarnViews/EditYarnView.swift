@@ -67,10 +67,6 @@ struct EditYarnView: View {
         ((Int(yardageString) ?? 0) > 0 || (Int(meterageString) ?? 0) > 0)
     }
     
-    func displayError() {
-        // show error
-    }
-    
     func saveYarn() {
         guard isFormValid else {
             return

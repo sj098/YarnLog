@@ -13,9 +13,15 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-enum CraftType: String, Codable, CaseIterable {
-    case crochet = "Crochet"
+enum CraftType: String, Codable, CaseIterable, Identifiable {
     case knitting = "Knitting"
+    case crochet = "Crochet"
+    
+    var id: String { self.rawValue }
+    
+    var displayName: String {
+        return self.rawValue
+    }
 }
 
 @Model

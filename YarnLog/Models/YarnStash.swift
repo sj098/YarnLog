@@ -13,6 +13,18 @@ import Foundation
 import SwiftData
 import SwiftUI
 
+
+enum YarnThickness: String, Codable, CaseIterable {
+    case lace = "Lace"
+    case fingering = "Fingering"
+    case sport = "Sport"
+    case dk = "DK"
+    case worsted = "Worsted"
+    case bulky = "Bulky"
+    case superBulky = "Super Bulky"
+    case jumbo = "Jumbo"
+}
+
 @Model
 class YarnStash: Hashable {
     @Attribute(.unique) var id: UUID // unique ID for yarn entry

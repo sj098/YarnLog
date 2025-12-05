@@ -29,7 +29,7 @@ struct MainTabView: View {
                 
             }
             .tabItem {
-                Label("My Patterns", systemImage: "book.fill")
+                Label("Patterns", systemImage: "book.fill")
             }
             NavigationStack {
                 SettingsView()

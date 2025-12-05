@@ -9,7 +9,6 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage("measurementUnit") private var measurementUnit = "yards"
-    @AppStorage("stashSortOrder") private var stashSortOrder = "name"
     var body: some View {
         NavigationStack {
             Form {
@@ -17,14 +16,6 @@ struct SettingsView: View {
                     Picker("Measurement Unit", selection: $measurementUnit) {
                         Text("Yards").tag("yards")
                         Text("Meters").tag("meters")
-                    }
-                    
-                    Picker("Sort Stash By", selection: $stashSortOrder) {
-                        Text("Date Added").tag("date")
-                        Text("Name").tag("name")
-                        Text("Brand").tag("brand")
-                        Text("Weight").tag("weight")
-                        Text("Quantity").tag("quantity")
                     }
                 }
                 Section("About") {

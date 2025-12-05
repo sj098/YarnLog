@@ -133,7 +133,6 @@ struct PaletteColorView: View {
                 }
                 .pickerStyle(.menu)
                 .onChange(of: currentMode) { _, newMode in
-                    // ✅ Auto-set color count based on mode
                     if newMode == "triad" {
                         colorCount = 3
                     } else if newMode == "quad" {

@@ -30,10 +30,6 @@ struct AddPatternView: View {
         !designer.trimmingCharacters(in: .whitespaces).isEmpty
     }
     
-    func displayError() {
-        // show error
-    }
-    
     func savePattern() {
         guard isFormValid else {
             return
@@ -163,8 +159,9 @@ struct AddPatternView: View {
                     .disabled(!isFormValid)
                 }
             }
-            .sheet(isPresented: $showRavelrySearch) {
+            .fullScreenCover(isPresented: $showRavelrySearch) {
                 RavelrySearchView(selectedPattern: $selectedRavelryPattern)
+                    .presentationDetents([.fraction(0.9)])
             }
             .onChange(of: selectedRavelryPattern?.id) { oldValue, newValue in
                 if let pattern = selectedRavelryPattern {

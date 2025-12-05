@@ -13,24 +13,63 @@ struct StashView: View {
     
     @AppStorage("stashSortOrder") private var stashSortOrder = "date"
     @Query(sort: \YarnStash.dateAdded) var yarns: [YarnStash]
+    @AppStorage("stashSortAscending") private var stashSortAscending = true
     @State private var showAddYarn = false
     @State private var showDeleteAlert = false
     @State private var yarnToDelete: YarnStash? = nil
+    @State private var filterThickness: YarnThickness? = nil
+    @State private var searchText = ""
     
-    var sortedYarns: [YarnStash] {
+    var filteredSortedYarns: [YarnStash] {
+        var result = yarns
+        
+        if !searchText.isEmpty {
+            result = result.filter { yarn in
+                yarn.name.localizedCaseInsensitiveContains(searchText) ||
+                yarn.brand.localizedCaseInsensitiveContains(searchText) ||
+                yarn.yarnColor.localizedCaseInsensitiveContains(searchText) ||
+                yarn.fiberContent.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+        
+        if let thickness = filterThickness {
+            result = result.filter { $0.thickness == thickness.rawValue }
+        }
+        
+        let sorted: [YarnStash]
         switch stashSortOrder {
         case "date":
-            return yarns.sorted {$0.dateAdded < $1.dateAdded}
+            sorted = result.sorted { $0.dateAdded < $1.dateAdded }
         case "name":
-            return yarns.sorted {$0.displayName < $1.displayName}
+            sorted = result.sorted {$0.displayName < $1.displayName}
         case "brand":
-            return yarns.sorted {$0.brand < $1.brand}
+            sorted = result.sorted {$0.brand < $1.brand}
         case "weight":
-            return yarns.sorted {$0.thickness < $1.thickness}
+            sorted = result.sorted { yarn1, yarn2 in
+                weightOrder(yarn1.thickness) < weightOrder(yarn2.thickness)
+            }
         case "quantity":
-            return yarns.sorted {$0.quantity < $1.quantity}
+            sorted = result.sorted {$0.quantity < $1.quantity}
         default:
-            return yarns
+            sorted = result
+        }
+        return stashSortAscending ? sorted : sorted.reversed()
+    }
+    
+    private func weightOrder(_ thickness: String) -> Int {
+        guard let yarnThickness = YarnThickness(rawValue: thickness) else {
+            return 999
+        }
+        
+        switch yarnThickness {
+        case .lace: return 0
+        case .fingering : return 1
+        case .sport : return 2
+        case .dk : return 3
+        case .worsted: return 4
+        case .bulky : return 5
+        case .superBulky: return 6
+        case .jumbo: return 7
         }
     }
     
@@ -41,28 +80,27 @@ struct StashView: View {
     
     var body: some View {
         VStack {
-            Text("Yarn count: \(yarns.count)")
+            Text("Yarn count: \(filteredSortedYarns.count)")
                 .font(.headline)
             
-            Button("Add Sample Yarns") {
-                for yarn in YarnStash.samples {
-                    modelContext.insert(yarn)
-                }
-                do {
-                    try modelContext.save()
-                } catch {
-                }
-            }
-            .buttonStyle(.borderedProminent)
-            
-            if yarns.isEmpty {
+//            Button("Add Sample Yarns") {
+//                for yarn in YarnStash.samples {
+//                    modelContext.insert(yarn)
+//                }
+//                do {
+//                    try modelContext.save()
+//                } catch {
+//                }
+//            }
+//            .buttonStyle(.borderedProminent)
+            if filteredSortedYarns.isEmpty {
                 ContentUnavailableView(
                     "No Yarn Yet",
                     systemImage: "cube.box.fill",
                     description: Text("Add a yarn to your stash to get started")
                 )
             } else {
-                List(sortedYarns) { yarn in
+                List(filteredSortedYarns) { yarn in
                     NavigationLink(value: yarn) {
                         Text(yarn.displayName)
                     }
@@ -82,6 +120,7 @@ struct StashView: View {
             }
         }
         .navigationTitle("My Stash")
+        .searchable(text: $searchText, prompt: "Search yarns...")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: {
@@ -91,14 +130,122 @@ struct StashView: View {
                 }
             }
             ToolbarItem(placement: .navigationBarLeading) {
-                Button(action: {
-                    print("Filter Yarns")
-                }) {
+                Menu {
+                    Button {
+                        filterThickness = nil
+                    } label: {
+                        if filterThickness == nil {
+                            Label("All Weights", systemImage: "checkmark")
+                        } else {
+                            Text("All Weights")
+                        }
+                    }
+                    
+                    Divider()
+                    
+                    ForEach(YarnThickness.allCases, id: \.self) { thickness in
+                        Button {
+                            filterThickness = thickness
+                        } label: {
+                            if filterThickness == thickness {
+                                Label(thickness.rawValue, systemImage: "checkmark")
+                            } else {
+                                Text(thickness.rawValue)
+                            }
+                        }
+                    }
+                } label: {
                     Image(systemName: "line.3.horizontal.decrease")
                 }
             }
+            ToolbarItem(placement: .navigationBarLeading) {
+                Menu {
+                    Button {
+                        if stashSortOrder == "name" {
+                            stashSortAscending.toggle()
+                        } else {
+                            stashSortOrder = "name"
+                            stashSortAscending = true
+                        }
+                    } label: {
+                        HStack {
+                            Text("Name")
+                            Spacer()
+                            if stashSortOrder == "name" {
+                                Image(systemName: stashSortAscending ? "chevron.up" : "chevron.down")
+                            }
+                        }
+                    }
+                    Button {
+                        if stashSortOrder == "brand" {
+                            stashSortAscending.toggle()
+                        } else {
+                            stashSortOrder = "brand"
+                            stashSortAscending = true
+                        }
+                    } label: {
+                        HStack {
+                            Text("Brand")
+                            Spacer()
+                            if stashSortOrder == "brand" {
+                                Image(systemName: stashSortAscending ? "chevron.up" : "chevron.down")
+                            }
+                        }
+                    }
+                    Button {
+                        if stashSortOrder == "weight" {
+                            stashSortAscending.toggle()
+                        } else {
+                            stashSortOrder = "weight"
+                            stashSortAscending = true
+                        }
+                    } label: {
+                        HStack {
+                            Text("Weight")
+                            Spacer()
+                            if stashSortOrder == "weight" {
+                                Image(systemName: stashSortAscending ? "chevron.up" : "chevron.down")
+                            }
+                        }
+                    }
+                    Button {
+                        if stashSortOrder == "quantity" {
+                            stashSortAscending.toggle()
+                        } else {
+                            stashSortOrder = "quantity"
+                            stashSortAscending = true
+                        }
+                    } label: {
+                        HStack {
+                            Text("Quantity")
+                            Spacer()
+                            if stashSortOrder == "quantity" {
+                                Image(systemName: stashSortAscending ? "chevron.up" : "chevron.down")
+                            }
+                        }
+                    }
+                    Button {
+                        if stashSortOrder == "date" {
+                            stashSortAscending.toggle()
+                        } else {
+                            stashSortOrder = "date"
+                            stashSortAscending = true
+                        }
+                    } label: {
+                        HStack {
+                            Text("Date Added")
+                            Spacer()
+                            if stashSortOrder == "date" {
+                                Image(systemName: stashSortAscending ? "chevron.up" : "chevron.down")
+                            }
+                        }
+                    }
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                }
+            }
         }
-        .sheet(isPresented: $showAddYarn) {
+        .fullScreenCover(isPresented: $showAddYarn) {
             AddYarnView()
         }
         .alert(isPresented: $showDeleteAlert) {
@@ -109,10 +256,10 @@ struct StashView: View {
                 secondaryButton: .destructive(
                     Text("Delete")) {
                         if let yarn = yarnToDelete {
-                                deleteYarn(yarn)
-                            }
+                            deleteYarn(yarn)
+                        }
                     }
-                )
+            )
         }
     }
 }

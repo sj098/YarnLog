@@ -41,10 +41,7 @@ struct EditPatternView: View {
         !name.trimmingCharacters(in: .whitespaces).isEmpty &&
         !designer.trimmingCharacters(in: .whitespaces).isEmpty
     }
-    
-    func displayError() {
-        // show error
-    }
+
     
     func savePattern() {
         guard isFormValid else {
